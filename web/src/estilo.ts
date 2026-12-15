@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, Map as Mapa, SkySpecification, StyleSpecification } from 'maplibre-gl';
 
 const TITULAR = ['Letras del mapa', 'sans-serif'];
 const enDistrito: ExpressionSpecification = ['get', 'distrito'];
@@ -209,4 +209,66 @@ function capasDeVias(): StyleSpecification['layers'] {
       },
     },
   ];
+}
+
+/**
+ * Versión de noche del mapa, para el modo oscuro: suelo y relieve apagados, agua profunda,
+ * carreteras tenues y nombres claros sobre halo oscuro. Solo cambia colores; las capas son las mismas.
+ */
+const NOCHE: Record<string, Record<string, unknown>> = {
+  fondo: { 'background-color': '#16241d' },
+  'suelo-region': { 'raster-brightness-max': 0.5, 'raster-saturation': -0.35, 'raster-contrast': 0.08 },
+  'suelo-distrito': { 'raster-brightness-max': 0.58, 'raster-saturation': -0.25, 'raster-contrast': 0.08 },
+  sombreado: { 'hillshade-shadow-color': '#020a0d', 'hillshade-highlight-color': '#5f7f86', 'hillshade-accent-color': '#0d2219', 'hillshade-exaggeration': 0.55 },
+  agua: { 'fill-color': '#156f86' },
+  'agua-baja': { 'line-color': '#2fa3a8', 'line-opacity': 0.45 },
+  orilla: { 'line-color': '#8fd3da', 'line-opacity': 0.45 },
+  rios: { 'line-color': '#1b88a3' },
+  exterior: { 'fill-color': '#050d0a' },
+  edificios: { 'fill-color': '#000000', 'fill-opacity': 0.5 },
+  senderos: { 'line-color': '#a07a52' },
+  calles: { 'line-color': '#7d8a80' },
+  locales: { 'line-color': '#9a917a' },
+  'carreteras-borde': { 'line-color': '#6e4a1f' },
+  carreteras: { 'line-color': ['match', ['get', 'clase'], 'troncal', '#e3b453', '#c9b07a'] },
+  'limite-halo': { 'line-color': '#0c1613', 'line-opacity': 0.6 },
+  limite: { 'line-color': '#ff8a63' },
+  'ruta-borde': { 'line-color': '#1a0a11' },
+  ruta: { 'line-color': '#ff5c93' },
+  'ruta-pie-borde': { 'line-color': '#1a0a11' },
+  'ruta-pie': { 'line-color': '#ff5c93' },
+  servicios: { 'text-color': '#e6efe9', 'text-halo-color': '#0c1613' },
+  referencias: { 'text-color': '#b9cdf5', 'text-halo-color': '#0c1613' },
+  caserios: { 'text-color': '#cfe0d6', 'text-halo-color': '#0c1613' },
+  poblados: { 'text-color': '#eef5f0', 'text-halo-color': '#0c1613' },
+};
+const CIELO_NOCHE: SkySpecification = {
+  'sky-color': '#0b1d33',
+  'horizon-color': '#2b4766',
+  'fog-color': '#15283a',
+  'sky-horizon-blend': 0.7,
+  'horizon-fog-blend': 0.7,
+  'fog-ground-blend': 0.55,
+};
+
+/** El estilo listo para crear el mapa, de día o de noche. */
+export function estiloSegun(oscuro: boolean): StyleSpecification {
+  if (!oscuro) return estilo;
+  return {
+    ...estilo,
+    sky: CIELO_NOCHE,
+    layers: estilo.layers.map((capa) => (NOCHE[capa.id] ? { ...capa, paint: { ...(capa as { paint?: object }).paint, ...NOCHE[capa.id] } } : capa)) as StyleSpecification['layers'],
+  };
+}
+
+/** Pasa un mapa ya abierto al día o a la noche, sin volver a cargarlo. */
+export function cambiarTemaMapa(mapa: Mapa, oscuro: boolean) {
+  for (const [id, propiedades] of Object.entries(NOCHE)) {
+    if (!mapa.getLayer(id)) continue;
+    const dia = (estilo.layers.find((c) => c.id === id) as { paint?: Record<string, unknown> }).paint ?? {};
+    for (const [propiedad, noche] of Object.entries(propiedades)) {
+      mapa.setPaintProperty(id, propiedad as Parameters<Mapa['setPaintProperty']>[1], (oscuro ? noche : dia[propiedad] ?? null) as never);
+    }
+  }
+  mapa.setSky(oscuro ? CIELO_NOCHE : estilo.sky!);
 }

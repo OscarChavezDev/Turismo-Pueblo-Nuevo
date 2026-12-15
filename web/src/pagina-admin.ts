@@ -57,7 +57,7 @@ export function paginaAdmin(sitio: HTMLElement, guia: Guia): Pagina {
     if (cerrada) return;
     caja.innerHTML = `
       <h1>Acceso municipal</h1>
-      <p class="admin-ayuda">Solo para el personal de la Municipalidad Distrital de Pueblo Nuevo.</p>
+      <p class="admin-ayuda">Solo para el personal de la Municipalidad Distrital de Pueblo Nuevo. <a href="/manual.html" target="_blank" rel="noopener">Ver el manual</a></p>
       <form class="admin-entrar">
         <label>Usuario <input name="nombre" autocomplete="username" required maxlength="40" /></label>
         <label>Contraseña <input name="clave" type="password" autocomplete="current-password" required maxlength="200" /></label>
@@ -113,6 +113,7 @@ export function paginaAdmin(sitio: HTMLElement, guia: Guia): Pagina {
         </div>
         <div class="admin-acciones">
           <a class="boton claro" href="/qr">Carteles con QR</a>
+          <a class="boton claro" href="/manual.html" target="_blank" rel="noopener">Manual</a>
           <button class="boton claro" type="button" data-accion="salir">Salir</button>
         </div>
       </div>

@@ -54,7 +54,8 @@ function rotularBotones() {
   botonTema.setAttribute('aria-label', oscuro() ? t('Usar modo claro', 'Use light mode') : t('Usar modo oscuro', 'Use dark mode'));
 }
 botonIdioma.addEventListener('click', () => cambiarIdioma(idioma === 'es' ? 'en' : 'es'));
-botonTema.addEventListener('click', () => { cambiarTema(); rotularBotones(); });
+botonTema.addEventListener('click', cambiarTema);
+addEventListener('tema', rotularBotones); // también cuando cambia el sistema
 aplicarIdioma();
 rotularBotones();
 

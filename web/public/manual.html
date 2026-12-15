@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manual del acceso municipal · Pueblo Nuevo</title>
+  <meta name="description" content="Cómo confirmar los lugares, publicar avisos e imprimir los carteles QR de la guía turística de Pueblo Nuevo." />
+  <meta name="theme-color" content="#083328" />
+  <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+  <script src="/tema.js"></script>
+  <style>
+    :root {
+      --fondo: #f2f7f4; --papel: #fff; --elevado: #f2f7f4; --linea: #d5e3dc;
+      --tinta: #0c2b23; --suave: #49645b; --hoja: #0d5c45; --selva: #083328; --mango: #ffb627;
+      --verde-suave: #dff5e6; --verde-texto: #11663a; --ambar-suave: #fff1cc; --ambar-texto: #8a5300;
+      --rojo-suave: #ffe0e3; --rojo-texto: #a3172b; --gris-suave: #e8edeb; --gris-texto: #4d5d57;
+      --sombra: 0 2px 12px rgb(8 51 40 / 0.12);
+      color-scheme: light;
+      font: 1.0625rem / 1.6 Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: var(--tinta); background: var(--fondo);
+    }
+    :root[data-tema='oscuro'] {
+      --fondo: #0c1613; --papel: #15221e; --elevado: #1f2f2a; --linea: #2c3d37;
+      --tinta: #e6efe9; --suave: #a2b6ad; --hoja: #7fdcb5; --selva: #0f2b23; --mango: #ffbb33;
+      --verde-suave: #123a2a; --verde-texto: #8be3ae; --ambar-suave: #3b2d0d; --ambar-texto: #ffd27a;
+      --rojo-suave: #46161f; --rojo-texto: #ffa1ac; --gris-suave: #26332f; --gris-texto: #bccac4;
+      --sombra: 0 4px 18px rgb(0 0 0 / 0.42), 0 0 0 1px rgb(255 255 255 / 0.04);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body { padding-bottom: 64px; }
+    a { color: inherit; text-decoration-color: var(--mango); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    h1, h2, h3 { font-family: Gabarito, system-ui, sans-serif; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+    .cabeza { background: var(--selva); color: #fff; padding: 40px 20px 36px; }
+    .cabeza > div, main { max-width: 860px; margin: 0 auto; }
+    .marca { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; }
+    .marca img { width: 32px; border-radius: 9px; }
+    .cabeza h1 { margin-top: 20px; font-size: clamp(2rem, 6vw, 3rem); font-weight: 900; }
+    .cabeza p { margin-top: 10px; color: #cfe6dc; max-width: 60ch; }
+    .datos { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-weight: 700; color: var(--mango); }
+    main { padding: 0 20px; }
+    .indice { margin-top: 28px; padding: 18px 22px; border-radius: 20px; background: var(--papel); box-shadow: var(--sombra); }
+    .indice h2 { font-size: 1.125rem; }
+    .indice ol { margin-top: 8px; padding-left: 22px; columns: 2 220px; }
+    .indice li { padding: 2px 0; }
+    section { margin-top: 48px; scroll-margin-top: 16px; }
+    h2 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; }
+    h2 small { display: block; margin-bottom: 6px; font: 800 0.8125rem / 1 Figtree, system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hoja); }
+    section > p, section > ul, section > ol { margin-top: 12px; max-width: 68ch; }
+    section > ul, section > ol { padding-left: 22px; }
+    li + li { margin-top: 6px; }
+    .con-foto { display: grid; gap: 20px 32px; align-items: start; margin-top: 16px; }
+    @media (min-width: 760px) { .con-foto { grid-template-columns: 1fr 300px; } }
+    .con-foto ol, .con-foto ul { padding-left: 22px; }
+    figure { justify-self: center; width: min(100%, 300px); }
+    figure img { display: block; width: 100%; height: auto; border-radius: 22px; border: 6px solid var(--papel); box-shadow: var(--sombra); background: var(--papel); }
+    figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--suave); text-align: center; }
+    .boton { display: inline-block; padding: 1px 10px; border-radius: 9px; background: var(--elevado); box-shadow: inset 0 0 0 1px var(--linea); font-weight: 800; white-space: nowrap; }
+    .boton.principal { background: var(--mango); color: #083328; box-shadow: none; }
+    table { width: 100%; margin-top: 14px; border-collapse: collapse; background: var(--papel); border-radius: 16px; overflow: hidden; box-shadow: var(--sombra); }
+    th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
+    th { font-size: 0.875rem; color: var(--suave); }
+    tr:last-child td { border-bottom: 0; }
+    .sello { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; font-weight: 800; font-size: 0.875rem; white-space: nowrap; }
+    .sello::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .apto { background: var(--verde-suave); color: var(--verde-texto); }
+    .aviso { background: var(--ambar-suave); color: var(--ambar-texto); }
+    .cerrado { background: var(--rojo-suave); color: var(--rojo-texto); }
+    .sin { background: var(--gris-suave); color: var(--gris-texto); }
+    .nota { margin-top: 16px; padding: 14px 18px; border-left: 5px solid var(--mango); border-radius: 12px; background: var(--ambar-suave); max-width: 68ch; }
+    .nota.peligro { border-color: #c81e35; background: var(--rojo-suave); }
+    .tipos { display: grid; gap: 10px; margin-top: 8px; }
+    .tipos li { list-style: none; margin: 0; }
+    .tipos { padding-left: 0 !important; }
+    .pie { max-width: 860px; margin: 56px auto 0; padding: 0 20px; color: var(--suave); font-size: 0.875rem; }
+    @media print {
+      :root { --fondo: #fff; color-scheme: light; }
+      body { padding: 0; }
+      .cabeza { background: none; color: var(--tinta); padding: 0 0 12px; border-bottom: 3px solid var(--mango); }
+      .cabeza p { color: var(--suave); }
+      .datos { color: var(--hoja); }
+      .indice, table, figure img { box-shadow: none; border: 1px solid var(--linea); }
+      section { break-inside: avoid-page; margin-top: 28px; }
+      figure { width: 220px; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cabeza">
+    <div>
+      <a class="marca" href="/"><img src="/icono.svg" alt="" width="32" height="32" />Pueblo Nuevo · Guía turística</a>
+      <h1>Manual del acceso municipal</h1>
+      <p>Para el personal de la Municipalidad Distrital de Pueblo Nuevo que mantiene al día la guía turística: confirmar los lugares, publicar avisos e imprimir los carteles QR.</p>
+      <p class="datos"><span>Acceso: /admin</span><span>Confirmar cada 3 días</span><span>Versión 1.1 · diciembre de 2026</span></p>
+    </div>
+  </header>
+
+  <main>
+    <nav class="indice" aria-label="Contenido">
+      <h2>Contenido</h2>
+      <ol>
+        <li><a href="#para-que">Para qué sirve</a></li>
+        <li><a href="#entrar">Entrar</a></li>
+        <li><a href="#confirmar">Confirmar los lugares</a></li>
+        <li><a href="#aviso">Publicar un aviso</a></li>
+        <li><a href="#retirar">Retirar un aviso</a></li>
+        <li><a href="#carteles">Carteles con QR</a></li>
+        <li><a href="#demostracion">Versión de demostración</a></li>
+        <li><a href="#problemas">Si algo falla</a></li>
+      </ol>
+    </nav>
+
+    <section id="para-que">
+      <h2><small>1</small>Para qué sirve</h2>
+      <p>En cada lugar, el turista ve si hoy se puede visitar. Ese dato lo pone usted desde el acceso municipal:</p>
+      <ul>
+        <li><strong>Confirmar</strong> que un lugar sigue bien, <strong>cada 3 días como máximo</strong>.</li>
+        <li><strong>Publicar un aviso</strong> cuando algo cambia: un camino con barro, la laguna sin agua, un cierre.</li>
+        <li><strong>Imprimir los carteles con QR</strong> que se colocan en cada lugar.</li>
+      </ul>
+      <table>
+        <thead><tr><th>Lo que usted hace</th><th>Lo que ve el turista</th></tr></thead>
+        <tbody>
+          <tr><td>Confirmó hace 3 días o menos y no hay avisos</td><td><span class="sello apto">Apto</span> con «Confirmado por la municipalidad hoy / ayer / hace 2 días»</td></tr>
+          <tr><td>Publicó un aviso de información o precaución</td><td><span class="sello aviso">Con aviso</span> y el texto del aviso, antes que todo lo demás</td></tr>
+          <tr><td>Publicó un aviso «Cerrado por ahora»</td><td><span class="sello cerrado">Cerrado por ahora</span> y el texto del aviso</td></tr>
+          <tr><td>Pasaron más de 3 días sin confirmar</td><td><span class="sello sin">Sin confirmar</span> con «Consulta antes de viajar». El lugar se sigue mostrando</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="entrar">
+      <h2><small>2</small>Entrar</h2>
+      <div class="con-foto">
+        <div>
+          <ol>
+            <li>Abra <strong>/admin</strong> en el celular o la computadora. También está el enlace «Acceso municipal» al pie de cualquier página de la guía.</li>
+            <li>Escriba su <strong>usuario</strong> y su <strong>contraseña</strong>. Se los da el encargado de la guía. No los comparta ni los deje anotados a la vista.</li>
+            <li>Pulse <span class="boton principal">Entrar</span>.</li>
+          </ol>
+          <p class="nota">Si aparece «Conectando con el servidor…», espere. En la versión de demostración el servidor se duerme cuando nadie lo usa y puede tardar hasta un minuto en despertar.</p>
+          <ul style="margin-top:14px">
+            <li>El acceso municipal <strong>necesita internet</strong>. Sin señal, la guía del turista funciona, pero este acceso no.</li>
+            <li>La sesión dura 12 horas. Después la guía pide entrar de nuevo.</li>
+            <li>Tras <strong>5 contraseñas equivocadas seguidas</strong>, el acceso se bloquea 15 minutos en ese equipo.</li>
+          </ul>
+        </div>
+        <figure><img src="/manual/entrar.webp" alt="Pantalla para entrar, con las casillas de usuario y contraseña y el botón Entrar" width="780" height="1240" loading="lazy" /><figcaption>Pantalla para entrar</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="confirmar">
+      <h2><small>3</small>Confirmar los lugares (cada 3 días)</h2>
+      <div class="con-foto">
+        <div>
+          <p>Arriba del panel se indica cuántos lugares necesitan confirmación. Debajo hay una tarjeta por lugar. Los que están por vencer o ya vencieron llevan una franja amarilla a la izquierda.</p>
+          <ul style="margin-top:12px">
+            <li><span class="boton principal">Todo sigue igual</span> confirma los cinco lugares de una vez. Úselo solo si sabe que todos están bien.</li>
+            <li><span class="boton">Confirmar</span>, en la tarjeta de un lugar, confirma solo ese lugar.</li>
+          </ul>
+          <p style="margin-top:12px">Al confirmar aparece «Lugar confirmado» o «Listo: los cinco lugares quedan confirmados». La guía del turista se actualiza sola.</p>
+          <p class="nota">Confirmar no borra los avisos. Si el problema ya pasó, retire su aviso (punto 5).</p>
+        </div>
+        <figure><img src="/manual/panel.webp" alt="Panel con el botón Todo sigue igual y una tarjeta por lugar con los botones Confirmar y Publicar aviso" width="780" height="1688" loading="lazy" /><figcaption>El panel, con todo confirmado</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="aviso">
+      <h2><small>4</small>Publicar un aviso</h2>
+      <div class="con-foto">
+        <div>
+          <ol>
+            <li>En la tarjeta del lugar, pulse <span class="boton">Publicar aviso</span>.</li>
+            <li>Elija el <strong>tipo de aviso</strong>:
+              <ul class="tipos">
+                <li><span class="sello aviso">Aviso</span> información útil. Ejemplo: «Hoy hay feria en la orilla».</li>
+                <li><span class="sello aviso">Precaución</span> se puede ir, con cuidado. Ejemplo: «Camino con barro por las lluvias, lleva botas».</li>
+                <li><span class="sello cerrado">Cerrado por ahora</span> no se puede visitar. El lugar se marca en rojo.</li>
+              </ul>
+            </li>
+            <li>Escriba el <strong>texto que verá el turista</strong>, entre 5 y 280 caracteres. Diga qué pasa y qué debe hacer el turista.</li>
+            <li>Si puede, escriba <strong>el mismo texto en inglés</strong>. Es opcional: si lo deja vacío, quien lee la guía en inglés ve el texto en español.</li>
+            <li><strong>Hasta</strong> (opcional): el último día en que vale el aviso. Ese día a medianoche desaparece solo. Si lo deja vacío, sigue hasta que usted lo retire.</li>
+            <li>Pulse <span class="boton principal">Publicar</span>. Aparece «Aviso publicado: ya se ve en la guía».</li>
+          </ol>
+        </div>
+        <figure><img src="/manual/aviso.webp" alt="Formulario de aviso con el tipo Precaución, el texto en español, el texto en inglés y la fecha de fin" width="780" height="1688" loading="lazy" /><figcaption>Aviso con su texto en inglés</figcaption></figure>
+      </div>
+      <div class="con-foto">
+        <p>Así lo ve el turista en la ficha del lugar, antes que el precio y la ruta. En las tarjetas, la portada y el mapa aparece la etiqueta <span class="sello aviso">Con aviso</span>.</p>
+        <figure><img src="/manual/turista.webp" alt="Ficha de la Laguna Mística con la etiqueta Con aviso y el texto del aviso de precaución" width="780" height="1688" loading="lazy" /><figcaption>Lo que ve el turista</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="retirar">
+      <h2><small>5</small>Retirar un aviso</h2>
+      <div class="con-foto">
+        <div>
+          <p>Debajo de cada aviso activo está el botón <span class="boton">Retirar</span>. La guía pregunta si está seguro; al aceptar, el aviso deja de verse.</p>
+          <p class="nota peligro">No se puede deshacer. Si se retiró por error, publíquelo otra vez.</p>
+        </div>
+        <figure><img src="/manual/retirar.webp" alt="Tarjeta de la Laguna Mística con su aviso publicado y el botón Retirar" width="780" height="1688" loading="lazy" /><figcaption>Aviso publicado, con el botón Retirar</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="carteles">
+      <h2><small>6</small>Carteles con QR</h2>
+      <div class="con-foto">
+        <div>
+          <ol>
+            <li>En el panel, pulse <span class="boton">Carteles con QR</span>.</li>
+            <li>Pulse <span class="boton principal">Imprimir carteles</span>. Sale un cartel por lugar, en hoja <strong>A5</strong>.</li>
+            <li>Al escanear el cartel, el turista abre la ficha del lugar con cómo llegar, el precio y los avisos del día, en español o en inglés.</li>
+          </ol>
+          <p class="nota">Los QR llevan a la dirección desde la que se imprimieron. Si la guía cambia de dirección (por ejemplo, a un dominio de la municipalidad), hay que imprimirlos otra vez desde la dirección nueva.</p>
+        </div>
+        <figure><img src="/manual/cartel.webp" alt="Cartel de la Laguna de los Milagros con su código QR" width="716" height="1452" loading="lazy" /><figcaption>Uno de los carteles</figcaption></figure>
+      </div>
+      <p style="margin-top:20px">Al terminar, pulse <span class="boton">Salir</span>, sobre todo en una computadora compartida.</p>
+    </section>
+
+    <section id="demostracion">
+      <h2><small>7</small>Importante en la versión de demostración</h2>
+      <p>Por ahora la guía está publicada en servicios gratuitos, solo para mostrarla. En ellos el servidor <strong>se reinicia de vez en cuando y pierde lo guardado</strong>: los avisos desaparecen y los cinco lugares vuelven a «Apto». Hasta pasar a un alojamiento definitivo:</p>
+      <ul>
+        <li>Revise cada día que sus avisos sigan publicados y vuelva a publicarlos si faltan.</li>
+        <li>No confíe en la demostración para avisos de seguridad importantes: dé también el aviso por otro medio.</li>
+      </ul>
+    </section>
+
+    <section id="problemas">
+      <h2><small>8</small>Si algo falla</h2>
+      <table>
+        <thead><tr><th>Mensaje</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td>«Usuario o contraseña incorrectos.»</td><td>Revise mayúsculas y espacios. Tras 5 intentos, espere 15 minutos.</td></tr>
+          <tr><td>«No hay conexión con el servidor. El acceso municipal necesita internet.»</td><td>Busque señal o wifi y pulse <span class="boton">Reintentar</span>.</td></tr>
+          <tr><td>«Tu sesión terminó. Vuelve a entrar.»</td><td>Entre de nuevo con su usuario y contraseña.</td></tr>
+          <tr><td>Olvidó la contraseña</td><td>Pida al encargado que la cambie. Nadie puede verla, solo reemplazarla.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <p class="pie">Municipalidad Distrital de Pueblo Nuevo · Leoncio Prado, Huánuco · <a href="/">Volver a la guía</a></p>
+</body>
+</html>

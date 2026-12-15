@@ -7,7 +7,9 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "vistas": "node herramientas/vistas.mjs"
+    "vistas": "node herramientas/vistas.mjs",
+    "prueba": "node --test --test-concurrency=1 \"pruebas/*.prueba.mjs\"",
+    "capturas": "node herramientas/capturas-manual.mjs"
   },
   "dependencies": {
     "@fontsource/figtree": "^5.3.1",

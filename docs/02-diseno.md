@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versión | 1.2: inglés y modo oscuro; fase 1 completa (14-dic-2026) |
+| Versión | 1.3: paleta oscura completa y mapa de noche (15-dic-2026) |
 | Fecha | 14 de diciembre de 2026 |
 | Etapa | 2 de 5: diseño |
 | Parte de | [01-requisitos.md](01-requisitos.md), versión 1.0 |
@@ -127,18 +127,19 @@ En una computadora, la lista queda fija a la izquierda y la ficha a la derecha.
 - **Ambiente:** moderno e inmersivo, con colores intensos de selva. Nada de neón ni aire de videojuego.
 - **Portada:** vistas 3D del propio mapa a pantalla completa, cada lugar con su hora del día (atardecer, mañana, bruma…), y encima la foto real del lugar en un marco blanco con la etiqueta «Foto real». Las tarjetas y miniaturas usan la foto real; la ficha tiene además la galería «Así se ve», que amplía cada foto.
 - **Contraste:** los textos sobre imagen llevan un degradado oscuro debajo, para que se lean al sol.
-- **Colores:** selva `#083328`, hoja `#0d5c45`, mango `#ffb627` (botones y datos), ruta `#e0316f`, fondo `#f2f7f4`, texto `#0c2b23`.
-- **Modo oscuro:** sigue el del celular o la computadora; el botón de luna o sol de la cabecera lo cambia y la guía lo recuerda. Fondos verde noche, mismos colores de acento. El mapa, las fotos y los carteles QR no cambian.
+- **Colores:** selva `#083328`, hoja `#0d5c45`, mango `#ffb627` (botones y datos), ruta `#de2566`, fondo `#f2f7f4`, texto `#0c2b23`.
+- **Modo oscuro:** sigue el del celular o la computadora; el botón de luna o sol de la cabecera lo cambia y la guía lo recuerda. Neutros con tinte verde selva en tres niveles: fondo `#0c1613`, superficie `#15221e` y elevado `#1f2f2a`; borde `#2c3d37`; texto `#e6efe9` y secundario `#a2b6ad`; hoja `#7fdcb5`; mango `#ffbb33`. Los sellos y avisos tienen su versión oscura. Las actividades y los servicios pasan de bloques de color pleno a una superficie teñida con el ícono de color. El mapa cambia a su **versión de noche**: suelo y relieve apagados, agua profunda, carreteras tenues, nombres claros, cielo nocturno y luz de luna sobre casas y árboles. Las fotos y los carteles QR no cambian.
+- **Contraste:** todo texto sobre fondo liso cumple 4.5:1 en ambos modos; lo verifica una prueba automática ([05-pruebas.md](05-pruebas.md)). Para lograrlo se oscurecieron un poco cuatro colores: laguna `#197bb6`, catarata `#0b8375`, niños `#b6518c` y ruta `#de2566`.
 - **Idioma:** botón «EN / ES» en la cabecera; la primera vez se elige según el idioma del navegador y luego se recuerda. Se traducen la interfaz, las fichas (lema, descripción, pasos y consejos, en `herramientas/textos.json`), los servicios del mapa, las fotos y los avisos que tengan texto en inglés. Los nombres de los lugares no se traducen. El acceso municipal queda en español.
 - **Tipos de lugar:** cada uno tiene color e ícono, para no depender solo del color.
 
 | Tipo | Color | Ícono |
 |---|---|---|
-| Laguna | Azul `#1a7fbb` | Gota |
-| Catarata | Turquesa `#0b8577` | Caída de agua |
+| Laguna | Azul `#197bb6` | Gota |
+| Catarata | Turquesa `#0b8375` | Caída de agua |
 | Bosque | Verde `#35843f` | Árbol |
 | Cueva | Violeta `#7c55bd` | Entrada de cueva |
-| Ruta | Rosa `#e0316f` | Línea |
+| Ruta | Rosa `#de2566` | Línea |
 
 - **Mapa 3D:** casas con techo de color según su tamaño, árboles por tipo de suelo (ESA WorldCover) con su sombra, agua turquesa, luz cálida de un lado y fría del otro. Pueblo Nuevo con todo su color; Tingo María en tonos apagados.
 - **Letras:** Gabarito para títulos y Figtree para textos. Ambas de licencia libre y guardadas con la guía.
@@ -193,4 +194,4 @@ Cada paso termina con algo que se puede abrir y probar.
 4. Estado, avisos y acceso del administrador. **Hecho**: servidor propio (`servidor/`), estado en tarjetas, portada, ficha y mapa, copia del estado para usar sin señal y página `/admin`.
 5. Inglés, QR, ruta desde la ubicación del turista y uso sin conexión completo. **QR hecho**: `/qr` (enlace desde `/admin`) imprime un cartel A5 por lugar; el QR abre la ficha con `?desde=qr`, para contar luego los escaneos (RF-25). **Ruta desde la ubicación hecha**: botón «Desde mi ubicación» en la ficha; se calcula en el celular con `datos/red.json` (135 KB, solo se descarga al usarlo) y la ubicación no sale del equipo. A más de 3 km de toda carretera conocida, se avisa y se muestra la ruta desde la Plaza de Armas. **Inglés hecho** (RF-12), con **modo oscuro**.
 
-**Fase 1: desarrollo completo.** Manual del personal municipal: [04-manual-administrador.md](04-manual-administrador.md). Sigue la etapa de pruebas, sobre todo en celulares reales y sin señal.
+**Fase 1: desarrollo completo.** Manual del personal municipal: `web/public/manual.html`, publicado en `/manual.html` y enlazado desde `/admin`. **Pruebas automáticas hechas** (22 de 22, [05-pruebas.md](05-pruebas.md)); faltan las de campo en celulares reales.

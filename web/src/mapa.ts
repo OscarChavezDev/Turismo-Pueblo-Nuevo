@@ -3,7 +3,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { LngLatBounds, Map, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import urlTrabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { agregarDetalles, LUZ } from './detalles';
-import { estilo } from './estilo';
+import { cambiarTemaMapa, estiloSegun } from './estilo';
+import { oscuro } from './tema';
 import { SERVICIOS, TIPOS, type Guia, type Lugar } from './lugares';
 import { agregarMarcadores } from './marcadores';
 import { idioma, t } from './idioma';
@@ -63,9 +64,11 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
     limites.extend(MUNICIPALIDAD);
   }
 
+  const deNoche = oscuro();
+  ponerLuz(deNoche);
   const mapa = new Map({
     container: sitio,
-    style: idioma === 'en' ? creditosEnIngles(estilo) : estilo,
+    style: idioma === 'en' ? creditosEnIngles(estiloSegun(deNoche)) : estiloSegun(deNoche),
     bounds: limites,
     fitBoundsOptions: { padding: 50 },
     minZoom: 9.5,
@@ -219,6 +222,14 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
   agregarMarcadores(mapa, lugar ? [lugar] : guia.lugares, (tocado) => { acercar(tocado); alTocar?.(tocado); });
   cambiarVista(true, false);
 
+  // El mapa pasa al día o a la noche junto con la página.
+  const alCambiarTema = () => {
+    ponerLuz(oscuro());
+    cambiarTemaMapa(mapa, oscuro());
+    mapa.triggerRepaint();
+  };
+  addEventListener('tema', alCambiarTema);
+
   return {
     acercar,
     verRuta: () => encuadrar(),
@@ -233,6 +244,7 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
     },
     cerrar() {
       detenerPaseo();
+      removeEventListener('tema', alCambiarTema);
       controles.remove();
       mapa.remove();
     },
@@ -245,4 +257,11 @@ function creditosEnIngles(base: StyleSpecification): StyleSpecification {
     ? { ...fuente, attribution: fuente.attribution.replace('· relieve', '· elevation').replace('· suelo', '· land cover').replace('contiene datos Copernicus Sentinel 2026', 'contains Copernicus Sentinel data 2026') }
     : fuente]));
   return { ...base, sources } as StyleSpecification;
+}
+
+/** Luz de las casas y los árboles 3D: la del día, o una de luna, fría y baja, para el modo oscuro. */
+const LUZ_DIA = { sol: [...LUZ.sol], sombra: [...LUZ.sombra] };
+const LUZ_NOCHE = { sol: [0.6, 0.68, 0.86], sombra: [0.22, 0.29, 0.42] };
+function ponerLuz(noche: boolean) {
+  Object.assign(LUZ, noche ? LUZ_NOCHE : LUZ_DIA);
 }

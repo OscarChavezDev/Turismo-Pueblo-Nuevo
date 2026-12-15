@@ -4,7 +4,7 @@ Sitio web de los cinco recursos turísticos del distrito, con ficha y ruta de ca
 
 | Carpeta | Contenido |
 |---|---|
-| `docs/` | Requisitos, diseño, despliegue (`03-despliegue.md`: demostración gratis en Vercel + Render) y manual del acceso municipal (`04-manual-administrador.md`) |
+| `docs/` | Requisitos, diseño, despliegue (`03-despliegue.md`: demostración gratis en Vercel + Render) y plan de pruebas (`05-pruebas.md`). El manual del acceso municipal es `web/public/manual.html` (en la guía: `/manual.html`) |
 | `web/` | La página |
 | `herramientas/` | Programas que preparan los datos y el mapa |
 | `fotos/` | Fotos por lugar y sus condiciones de uso |
@@ -41,6 +41,8 @@ Los Excel de esta carpeta son la fuente. Se necesita Python con `openpyxl`; para
 | 6 | `npm run vistas` (en `web/`) | Vistas 3D de la portada y las fichas, e imágenes fijas de cada ruta para equipos sin 3D. Necesita `npm run dev` abierto en otra ventana y Google Chrome |
 
 Después, `npm run build` en `web/`.
+
+**Antes de publicar**, en `web/`: `npm run build && npm run prueba` (13 pruebas en Chrome contra el servidor real; ver `docs/05-pruebas.md`). Si cambia el acceso municipal, `npm run capturas` rehace las imágenes del manual.
 
 Para cambiar los textos de un lugar (lema, descripción, cómo llegar, consejos), edita `herramientas/textos.json` y repite desde el paso 1.
 
