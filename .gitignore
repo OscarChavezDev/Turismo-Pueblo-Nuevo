@@ -17,3 +17,6 @@ servidor/datos/
 .env.*
 *.log
 .vscode/
+
+# Configuración local del asistente de programación
+.claude/
