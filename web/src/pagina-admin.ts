@@ -111,7 +111,10 @@ export function paginaAdmin(sitio: HTMLElement, guia: Guia): Pagina {
           <h1>Estado de los lugares</h1>
           <p class="admin-ayuda">Hola, ${escapar(sesion.nombre)} (${sesion.rol}). Confirma cada ${estado.plazoDias} días que todo sigue igual; si algo cambió, publica un aviso.</p>
         </div>
-        <button class="boton claro" type="button" data-accion="salir">Salir</button>
+        <div class="admin-acciones">
+          <a class="boton claro" href="/qr">Carteles con QR</a>
+          <button class="boton claro" type="button" data-accion="salir">Salir</button>
+        </div>
       </div>
       <div class="admin-todo ${pendientes ? 'pendiente' : ''}">
         <p>${pendientes ? `<strong>${pendientes} ${pendientes === 1 ? 'lugar necesita' : 'lugares necesitan'}</strong> confirmación.` : 'Todo está confirmado.'}</p>

@@ -10,6 +10,7 @@ import { paginaInicio } from './pagina-inicio';
 import { paginaLugar } from './pagina-lugar';
 import { paginaMapa } from './pagina-mapa';
 import { paginaAdmin } from './pagina-admin';
+import { paginaQr } from './pagina-qr';
 import { vigilarEstado } from './estado';
 
 /** Lo que devuelve cada página: su título y, si hace falta, cómo cerrarla. */
@@ -31,10 +32,11 @@ function mostrar(guia: Guia) {
   const [, seccion, slug] = location.pathname.split('/');
   const lugar = seccion === 'lugar' && guia.lugares.find((l) => l.slug === slug);
   document.body.classList.toggle('con-mapa', seccion === 'mapa');
-  document.body.classList.toggle('con-portada', seccion !== 'mapa' && seccion !== 'admin'); // la cabecera va sobre la imagen
+  document.body.classList.toggle('con-portada', !['mapa', 'admin', 'qr'].includes(seccion)); // la cabecera va sobre la imagen
   actual = lugar ? paginaLugar(contenido, guia, lugar)
     : seccion === 'mapa' ? paginaMapa(contenido, guia)
       : seccion === 'admin' ? paginaAdmin(contenido, guia)
+        : seccion === 'qr' ? paginaQr(contenido, guia)
       : paginaInicio(contenido, guia);
   document.title = `${actual.titulo} · Pueblo Nuevo`;
 }

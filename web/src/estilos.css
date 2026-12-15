@@ -400,7 +400,7 @@ h2 { font-size: clamp(1.875rem, 4.6vw, 3rem); font-weight: 800; }
 .admin-aviso { display: grid; gap: 10px; justify-items: start; }
 @media (min-width: 600px) { .admin-aviso { grid-template-columns: 1fr auto; align-items: center; } }
 .admin-form { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--fondo); }
-.admin-cabeza .boton.claro { background: var(--papel); box-shadow: var(--sombra); }
+.admin-cabeza .boton.claro, .admin-cabeza a.boton { background: var(--papel); box-shadow: var(--sombra); }
 .admin .boton:disabled { opacity: 0.6; cursor: progress; }
 
 .sin-mapa small { display: block; margin-top: 8px; font-size: 0.75rem; opacity: 0.7; overflow-wrap: anywhere; }
@@ -409,4 +409,34 @@ h2 { font-size: clamp(1.875rem, 4.6vw, 3rem); font-weight: 800; }
 .sin-mapa.con-imagen p {
   position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px 14px; border-radius: 14px;
   background: rgb(255 255 255 / 0.94); box-shadow: var(--sombra); font-size: 0.9375rem;
+}
+
+/* Carteles con QR */
+.qr-ayuda { max-width: 920px; margin: 0 auto; padding: 40px 16px 8px; display: grid; gap: 12px; justify-items: start; }
+.qr-ayuda h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; }
+.qr-ayuda p { color: var(--suave); }
+.carteles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px; max-width: 1240px; margin: 24px auto 80px; padding: 0 16px; }
+.cartel {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 24px 22px; text-align: center;
+  border-radius: 24px; border-top: 14px solid var(--color); background: #fff; box-shadow: var(--sombra); color: var(--tinta);
+}
+.cartel-marca { font: 800 0.875rem / 1 Gabarito, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--hoja); }
+.cartel-tipo { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color); color: #fff; font-weight: 800; font-size: 0.875rem; }
+.cartel-tipo svg { width: 16px; height: 16px; }
+.cartel h2 { font-size: 2rem; font-weight: 900; line-height: 1; }
+.cartel-lema { color: var(--suave); }
+.cartel-qr { width: min(100%, 290px); padding: 26px; margin: -10px 0; background: #fff; } /* el margen blanco ayuda a leerlo */
+.cartel-qr svg { display: block; width: 100%; height: auto; }
+.cartel-llamado { font: 800 1.125rem / 1.25 Gabarito, sans-serif; }
+.cartel-datos { font-weight: 700; color: var(--hoja); }
+.cartel-pie { margin-top: auto; padding-top: 8px; font-size: 0.8125rem; color: var(--suave); }
+@media print {
+  @page { size: A5; margin: 10mm; }
+  body { background: #fff; }
+  .cabecera, .qr-ayuda, .pie, #estado { display: none !important; }
+  .carteles { display: block; margin: 0; padding: 0; max-width: none; }
+  .cartel { height: 188mm; justify-content: center; gap: 4mm; box-shadow: none; border: 2mm solid var(--color); border-top-width: 8mm; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cartel:last-child { break-after: auto; }
+  .cartel h2 { font-size: 30pt; }
+  .cartel-qr { width: 96mm; padding: 9mm; margin: -4mm 0; }
 }
