@@ -9,7 +9,7 @@ services:
     region: virginia
     buildCommand: cd servidor && npm ci --omit=dev
     startCommand: cd servidor && node src/principal.ts
-    healthCheckPath: /api/estado
+    healthCheckPath: /api/salud
     autoDeploy: true
     envVars:
       - key: NODE_VERSION

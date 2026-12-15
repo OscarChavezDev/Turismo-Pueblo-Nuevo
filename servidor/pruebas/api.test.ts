@@ -37,6 +37,12 @@ test('al empezar, los cinco lugares están aptos y pasan a «sin confirmar» des
   assert.equal((await estadoDe(app))['laguna-mistica'].estado, 'sin-confirmar');
 });
 
+test('la dirección de salud responde, también a HEAD', async () => {
+  const { app } = await preparar();
+  assert.deepEqual((await app.inject({ method: 'GET', url: '/api/salud' })).json(), { ok: true });
+  assert.equal((await app.inject({ method: 'HEAD', url: '/api/salud' })).statusCode, 200);
+});
+
 test('nadie escribe sin sesión ni desde otra página', async () => {
   const { app, entrar } = await preparar();
   let r = await app.inject({ method: 'POST', url: '/api/confirmaciones', headers: { 'x-guia': '1' }, payload: {} });

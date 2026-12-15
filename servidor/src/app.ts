@@ -138,6 +138,12 @@ export function crearApp({ base, recursos, sitio, seguro = false, ahora = () => 
     return { revisado: iso, plazoDias: PLAZO_DIAS, lugares };
   }
 
+  // Respuesta mínima para quien vigila que el servidor siga despierto (no toca la base).
+  app.get('/api/salud', async (_pedido, respuesta) => {
+    respuesta.header('Cache-Control', 'no-store');
+    return { ok: true };
+  });
+
   app.get('/api/estado', async (_pedido, respuesta) => {
     respuesta.header('Cache-Control', 'no-store');
     return estado();
