@@ -3,6 +3,8 @@ import type { MapaGuia } from './mapa';
 import { t, textoFoto, textos } from './idioma';
 import { costo, distancia, hayWebGL2, nombreServicio, SERVICIOS, sinMapa, tiempo, trazoSvg, type Guia, type Lugar } from './lugares';
 import { pie } from './pagina-inicio';
+import type { hojaDeRuta, Llegada } from './hoja';
+import type { Pieza } from './ubicacion';
 import { etiquetaTipo, fotoReal, imagen, tarjeta } from './tarjeta';
 
 export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagina {
@@ -76,13 +78,18 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
           <div class="mapa-marco"><div class="mapa" aria-label="${t(`Mapa de la ruta a ${lugar.nombre}`, `Map of the route to ${lugar.nombre}`)}"></div></div>
           <div class="ruta-texto">
             <div class="ruta-botones">
-              <button class="boton" type="button" data-accion="recorrer">${t('Recorrer la ruta', 'Fly the route')}</button>
+              ${'geolocation' in navigator ? `<button class="boton ir" type="button" data-accion="ir">${t('Ir ahora', 'Start')}</button>` : ''}
+              <button class="boton ${'geolocation' in navigator ? 'claro' : ''}" type="button" data-accion="recorrer">${t('Recorrer la ruta', 'Fly the route')}</button>
               <button class="boton claro" type="button" data-accion="ruta">${t('Ruta completa', 'Whole route')}</button>
               <button class="boton claro" type="button" data-accion="llegada">${t('Ver la llegada', 'See the arrival')}</button>
               ${'geolocation' in navigator ? `<button class="boton claro" type="button" data-accion="desde-aqui">${t('Desde mi ubicación', 'From where I am')}</button>` : ''}
             </div>
             <div class="ruta-aviso" role="status" hidden></div>
             <ol class="pasos">${texto.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
+            <details class="hoja" hidden>
+              <summary><span class="hoja-titulo">${t('Paso a paso', 'Turn by turn')}</span> <span class="hoja-desde"></span></summary>
+              <ol class="hoja-lista"></ol>
+            </details>
             <ul class="leyenda">
               <li><span class="linea"></span>${t('En vehículo', 'By vehicle')}, ${distancia(ruta.metros)}</li>
               <li><span class="linea punteada"></span>${t('A pie', 'On foot')}, ${distancia(ruta.metros_pie)}${ruta.aproximado ? t('. Trazo aproximado: pregunta por el sendero al llegar', '. Approximate line: ask about the trail when you arrive') : ''}</li>
@@ -117,6 +124,9 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
   const acciones = sitio.querySelector<HTMLElement>('.ruta-botones')!;
   let mapa: MapaGuia | undefined;
   let cerrada = false;
+  // Para quien pulsa «Ir ahora» antes de que el mapa termine de cargar.
+  let mapaCargado = () => {};
+  const mapaListo = new Promise<void>((listo) => { mapaCargado = listo; });
   const vigia = new IntersectionObserver(async ([entrada]) => {
     if (!entrada.isIntersecting) return;
     vigia.disconnect();
@@ -124,6 +134,7 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
     if (!hayWebGL2()) {
       marco.innerHTML = sinMapa(null, t('Sigue los pasos escritos.', 'Follow the written steps.'), fija);
       acciones.hidden = true;
+      mapaCargado();
       return;
     }
     try {
@@ -136,8 +147,32 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
       marco.innerHTML = sinMapa(error, t('Mientras tanto, sigue los pasos escritos.', 'Meanwhile, follow the written steps.'), fija);
       acciones.hidden = true;
     }
+    mapaCargado();
   }, { rootMargin: '600px' });
   vigia.observe(marco);
+
+  // Paso a paso: se escribe con la red de carreteras, que se descarga al acercarse a la ruta.
+  const hoja = sitio.querySelector<HTMLDetailsElement>('.hoja')!;
+  const llegada = (): Llegada => ({ lugar: lugar.nombre, pie: ruta.pie, metrosPie: ruta.metros_pie, sube: ruta.pie_sube ?? 0, aproximado: ruta.aproximado });
+  async function escribirHoja(piezas: Pieza[], desde: string, opciones: Parameters<typeof hojaDeRuta>[2]) {
+    const { hojaDeRuta, hojaHtml } = await import('./hoja');
+    const lista = await hojaDeRuta(piezas, llegada(), opciones);
+    if (cerrada) return;
+    hoja.querySelector('.hoja-lista')!.innerHTML = hojaHtml(lista);
+    hoja.querySelector('.hoja-desde')!.textContent = `${desde} · ${t(`${lista.filter((i) => i.giro !== 'pasa').length} indicaciones`, `${lista.filter((i) => i.giro !== 'pasa').length} directions`)}`;
+    hoja.hidden = false;
+  }
+  // Sin la red (por ejemplo, sin señal en la primera visita) quedan los pasos escritos.
+  const hojaDesdePlaza = () => import('./ubicacion')
+    .then(({ rutaDesde }) => rutaDesde(ruta.via[0], ruta.via.at(-1)!))
+    .then((r) => { if (r.tipo === 'ruta') return escribirHoja(r.piezas, t('desde la Plaza de Armas', 'from the Plaza de Armas'), { desdePlaza: true }); })
+    .catch(console.error);
+  const vigiaHoja = new IntersectionObserver(([entrada]) => {
+    if (!entrada.isIntersecting) return;
+    vigiaHoja.disconnect();
+    hojaDesdePlaza();
+  }, { rootMargin: '600px' });
+  vigiaHoja.observe(hoja.parentElement!);
   const aviso = sitio.querySelector<HTMLElement>('.ruta-aviso')!;
   const decir = (html: string) => { aviso.hidden = !html; aviso.innerHTML = html; };
   const volver = `<button class="enlace" type="button" data-accion="desde-plaza">${t('Volver a la ruta desde la Plaza de Armas', 'Back to the route from the Plaza de Armas')}</button>`;
@@ -164,16 +199,36 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
       }
       const via = resultado.distanciaAVia > 15 ? [aqui, ...resultado.via] : resultado.via;
       mapa?.cambiarRuta(via, ruta.pie, t('Tú', 'You'));
+      await escribirHoja(resultado.piezas, t('desde tu ubicación', 'from where you are'), { caminarAntes: resultado.distanciaAVia });
+      hoja.open = true;
       const total = distancia(resultado.metros + resultado.distanciaAVia);
       decir(t(
-        `<strong>Desde tu ubicación:</strong> ${total} por carretera y ${distancia(ruta.metros_pie)} a pie. Los pasos escritos son desde la Plaza de Armas. ${volver}`,
-        `<strong>From where you are:</strong> ${total} by road and ${distancia(ruta.metros_pie)} on foot. The written steps start at the Plaza de Armas. ${volver}`,
+        `<strong>Desde tu ubicación:</strong> ${total} por carretera y ${distancia(ruta.metros_pie)} a pie. El paso a paso ya es desde donde estás. ${volver}`,
+        `<strong>From where you are:</strong> ${total} by road and ${distancia(ruta.metros_pie)} on foot. The turn-by-turn list now starts where you are. ${volver}`,
       ));
     } catch (error) {
       decir((error as Error).message || t('No se pudo calcular la ruta. Inténtalo de nuevo.', 'The route could not be worked out. Please try again.'));
     } finally {
       boton.disabled = false;
     }
+  }
+
+  /** Modo «Ir»: el mapa a pantalla completa sigue al turista con el GPS hasta el lugar. */
+  let navegacion: { salir(): void } | undefined;
+  let arrancando = false;
+  async function irAhora() {
+    if (navegacion || arrancando) return;
+    arrancando = true;
+    const [{ iniciarIr }] = await Promise.all([import('./ir'), mapaListo]).finally(() => { arrancando = false; });
+    if (!mapa || cerrada || navegacion) return;
+    navegacion = iniciarIr({
+      marco: marco.parentElement!, mapa, lugar, ruta,
+      alSalir: () => {
+        navegacion = undefined;
+        mapa?.cambiarRuta(ruta.via, ruta.pie, 'Plaza de Armas');
+        sitio.querySelector('#ruta')?.scrollIntoView({ behavior: 'instant' });
+      },
+    });
   }
 
   const alPulsar = (evento: Event) => {
@@ -183,7 +238,12 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
     if (accion === 'ruta') mapa?.verRuta();
     if (accion === 'llegada') mapa?.acercar(lugar);
     if (accion === 'desde-aqui') desdeAqui(boton!);
-    if (accion === 'desde-plaza') { mapa?.cambiarRuta(ruta.via, ruta.pie, 'Plaza de Armas'); decir(''); }
+    if (accion === 'desde-plaza') {
+      mapa?.cambiarRuta(ruta.via, ruta.pie, 'Plaza de Armas');
+      decir('');
+      hojaDesdePlaza();
+    }
+    if (accion === 'ir') irAhora();
   };
   acciones.addEventListener('click', alPulsar);
   aviso.addEventListener('click', alPulsar);
@@ -193,6 +253,8 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
     cerrar() {
       cerrada = true;
       vigia.disconnect();
+      vigiaHoja.disconnect();
+      navegacion?.salir();
       mapa?.cerrar();
     },
   };

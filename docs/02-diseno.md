@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versión | 1.3: paleta oscura completa y mapa de noche (15-dic-2026) |
+| Versión | 1.4: paso a paso con kilómetros y modo «Ir» con GPS (15-dic-2026) |
 | Fecha | 14 de diciembre de 2026 |
 | Etapa | 2 de 5: diseño |
 | Parte de | [01-requisitos.md](01-requisitos.md), versión 1.0 |
@@ -183,6 +183,28 @@ Las fases 2 y 3 añaden las suyas con el mismo esquema.
 
 - Las rutas desde la Plaza de Armas se calculan una sola vez con la red de OpenStreetMap, se revisan contra los puntos de control y se guardan.
 - La ruta desde la ubicación del turista se calcula en el propio celular con esa misma red, sin enviar su ubicación a nadie. Fuera de la zona cubierta, se ofrece la ruta desde la Plaza de Armas.
+- `datos/red.json` (477 KB, 142 KB comprimido) guarda cada tramo con su clase de vía y su nombre de OpenStreetMap, por ejemplo «Carretera Interoceánica Centro (PE-18A)». Los cruces se cortan también donde cambia el nombre o la clase.
+- `datos/rutas.json` guarda además cuánto sube y baja el tramo a pie (`pie_sube`, `pie_baja`), medido con el relieve de Terrain Tiles a nivel 12. No se da la subida en carretera: con ese relieve sale inflada.
+
+### Paso a paso (`web/src/hoja.ts`)
+
+En la ficha, debajo del mapa, «Paso a paso» lista las indicaciones con su kilómetro: salida desde la Plaza (o desde donde está el turista), giros en los cruces, caseríos por los que se pasa, dónde dejar el vehículo y el tramo a pie con lo que sube. Se arma en el celular con la red, al acercarse a la ruta.
+
+- **Cuándo hay giro.** Solo en cruces con otra salida. Si se sigue la misma vía (mismo código como PE-18A, mismo nombre, o la misma clase cuando una no tiene nombre) no se dice nada. En las bifurcaciones suaves se dice «mantente a la izquierda/derecha» solo si la otra salida es parecida en ángulo y de igual o mayor rango.
+- **Nombre de la vía.** Se nombra la vía a la que se entra; si lo primero es un enlace corto, la más larga de los 400 m siguientes.
+- **Para no saturar.** Dos giros a menos de 60 m se dicen juntos («… y enseguida …»); un giro a menos de 250 m del final se dice con la llegada; los caseríos con nombres casi iguales («Los Peregrinos», «Peregrino») salen una vez.
+- **Tiempo.** Velocidad típica por clase de vía, ajustada para que desde la Plaza dé el tiempo del registro.
+
+### Modo «Ir» (`web/src/ir.ts`)
+
+El botón «Ir ahora» (solo si el equipo tiene GPS) pone el mapa a pantalla completa y sigue al turista:
+
+- Arriba, la próxima indicación con su distancia («En 190 m · Gira a la derecha por …»); lejos de un giro, «Sigue por …» con el giro como «Luego». Abajo, lo que falta, los minutos y la hora de llegada.
+- Punto azul con el margen de error del GPS; la cámara va detrás del turista, inclinada en 3D. Si la persona mueve el mapa, aparece «Centrar».
+- **Fuera de la ruta:** a más de 45 m (o del margen de error, hasta 100 m) en 3 lecturas seguidas, se recalcula desde ahí, como mucho cada 10 s. En el tramo a pie no se recalcula, porque puede ser aproximado.
+- Vibra al acercarse a cada giro (200 m) y al llegar (25 m). Mantiene la pantalla encendida mientras se usa.
+- Funciona sin señal: el GPS no usa datos y la red ya está guardada. La ubicación no sale del celular.
+- «Salir» o el botón «atrás» del celular vuelven a la ficha.
 
 ## 7. Orden de desarrollo de la fase 1
 

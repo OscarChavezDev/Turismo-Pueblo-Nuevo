@@ -19,7 +19,7 @@ Las pruebas de la guía arrancan el servidor real con la página compilada, una 
 
 ## 2. Pruebas automáticas y resultado
 
-Resultado del 15-dic-2026: **22 de 22 correctas** (9 del servidor y 13 de la guía).
+Resultado del 15-dic-2026: **24 de 24 correctas** (9 del servidor y 15 de la guía).
 
 ### Guía en el navegador (`web/pruebas/sitio.prueba.mjs`)
 
@@ -33,6 +33,8 @@ Resultado del 15-dic-2026: **22 de 22 correctas** (9 del servidor y 13 de la gu�
 | Sin WebGL2 | RNF-03 | Se ven las imágenes fijas del mapa y de la ruta, y no se descarga el mapa interactivo |
 | Acceso municipal | RF-14, RF-15, RN-03 | Contraseña errada rechazada; aviso «Cerrado por ahora» con texto en inglés; el HTML del aviso se muestra como texto; el aviso se ve en la ficha en ambos idiomas; retirar y «Todo sigue igual» funcionan |
 | Ruta desde mi ubicación | RF-08, RNF-07 | Desde la Plaza de Armas da la misma distancia que la ruta guardada (±0,2 km); desde Lima avisa «fuera de la zona» |
+| Paso a paso | RF-07, RF-12 | En las 5 fichas, en español e inglés: empieza en la Plaza de Armas, termina en el lugar, kilómetros crecientes, a lo más 12 indicaciones; en inglés sin palabras en español |
+| Modo «Ir» | RF-08, RF-13 | Con GPS simulado a lo largo de la ruta a Laguna de los Milagros, en celular y modo oscuro: arranca aunque el mapa aún cargue; «En 190 m, gira a la derecha por … (PE-18A)»; lejos de un giro, «Sigue por …»; lo que falta baja; a 400 m de la carretera recalcula; al final, «¡Llegaste…!»; «Salir» y «atrás» vuelven a la ficha |
 | Sin señal | RF-13 | Después de la primera visita, la ficha, el mapa y el inicio abren con la red cortada |
 | Celular lento | RNF-02 | Con el procesador 4 veces más lento y 4G lenta, la portada se ve en 2,9 s (límite: 5 s) y descarga 339 KB |
 | Manual | | `/manual.html` abre con sus 7 imágenes, con buen contraste y sin desbordes |
@@ -56,6 +58,8 @@ Las hace el encargado con su celular. Para cada una se anota: fecha, modelo del 
 | C-05 | Ruta desde la ubicación | En la Plaza de Armas, «Desde mi ubicación» en cada ficha | Distancia parecida a la de la ficha |
 | C-06 | Ruta en el camino | Igual, a mitad de camino hacia un lugar | La ruta sale desde donde está la persona |
 | C-07 | Llegada | En cada lugar, comparar la ruta y los pasos con el camino real | Pasos correctos; anotar dónde no |
+| C-12 | Modo «Ir» en el camino | En colectivo o moto desde la Plaza, «Ir ahora» hacia un lugar, con el celular en la mano | La flecha y la distancia van al ritmo del viaje; avisa cada giro antes de llegar a él; la pantalla no se apaga. Anotar dónde se equivocó |
+| C-13 | Modo «Ir» sin señal | Repetir C-12 con los datos apagados | Igual que con datos |
 | C-08 | QR impreso | Imprimir un cartel A5 y escanearlo con 2 celulares distintos, al sol | Abre la ficha del lugar |
 | C-09 | Acceso municipal | Entrar desde el celular, publicar un aviso, verlo en otro celular, retirarlo | El aviso aparece y desaparece en menos de 5 minutos |
 | C-10 | Legibilidad al sol | Leer la portada y una ficha al aire libre, a mediodía | Se leen sin esfuerzo, también los textos sobre las imágenes |
@@ -67,4 +71,6 @@ Las hace el encargado con su celular. Para cada una se anota: fecha, modelo del 
 - **Sin 3D no hay mapa 2D interactivo.** RNF-03 pedía que, sin 3D, la guía funcionara en 2D. El mapa necesita WebGL2 también para el 2D, así que esos equipos ven una imagen fija de la ruta y del mapa, más los pasos escritos. El resto de la guía funciona igual.
 - **Horarios.** La ficha dice «Horario de atención por confirmar» hasta que la municipalidad los dé (RF-05).
 - **Demostración.** En Render gratis los avisos se borran cuando el servidor se reinicia. Lo explica el manual, en la sección 7.
+- **Indicaciones según OpenStreetMap.** Los nombres y cruces del paso a paso salen de OpenStreetMap; donde el mapa esté incompleto, una indicación puede faltar o sobrar. Se revisan en campo (C-07, C-12).
+- **GPS en la selva.** Bajo árboles y en quebradas el GPS puede errar 30 m o más. El modo «Ir» lo tolera hasta 100 m antes de recalcular, y en el tramo a pie no recalcula.
 - **Fluidez del 3D.** Medida en esta computadora con el procesador 4 veces más lento: de 47 a 58 cuadros por segundo al llegar a un lugar y de 26 a 35 durante el recorrido de la ruta. Falta medirla en celulares reales (C-02 y C-11).

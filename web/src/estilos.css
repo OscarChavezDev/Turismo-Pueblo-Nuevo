@@ -511,3 +511,56 @@ h2 { font-size: clamp(1.875rem, 4.6vw, 3rem); font-weight: 800; }
 /* Ruta desde la ubicación */
 .ruta-aviso { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--info-fondo); color: var(--tinta); }
 .ruta-aviso .enlace { display: block; margin-top: 6px; padding: 4px 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Paso a paso */
+.hoja { margin: 4px 0 18px; border-radius: 16px; background: var(--elevado); }
+.hoja summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 14px 16px; cursor: pointer; font-weight: 700; list-style: none; }
+.hoja summary::-webkit-details-marker { display: none; }
+.hoja summary::after { content: ''; width: 9px; height: 9px; margin-left: auto; align-self: center; border: solid currentColor; border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -3px; transition: rotate 0.2s; }
+.hoja[open] summary::after { rotate: -135deg; translate: 0 2px; }
+.hoja-titulo { font: 800 1.125rem / 1.2 Gabarito, sans-serif; }
+.hoja-desde { font-weight: 400; font-size: 0.9375rem; color: var(--suave); }
+.hoja-lista { padding: 0 10px 10px; }
+.hoja-lista li { display: grid; grid-template-columns: 50px 28px 1fr; align-items: start; gap: 8px; padding: 9px 2px; border-top: 1px solid var(--linea); line-height: 1.35; }
+.hoja-km { font: 700 0.8125rem / 1.6 Figtree, sans-serif; color: var(--suave); white-space: nowrap; }
+.hoja-icono { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--ruta); color: #fff; }
+.hoja-icono svg { width: 18px; height: 18px; }
+.hoja-pasa { font-size: 0.9375rem; color: var(--suave); }
+.hoja-pasa .hoja-icono { background: none; color: var(--suave); }
+.hoja-lista [data-giro='salida'] .hoja-icono, .hoja-lista [data-giro='fin'] .hoja-icono, .hoja-lista [data-giro='pie'] .hoja-icono, .hoja-lista [data-giro='llega'] .hoja-icono { background: var(--hoja); color: var(--papel); }
+
+/* Posición del turista en el mapa */
+.yo { width: 20px; height: 20px; border-radius: 50%; background: #1e88e5; border: 3px solid #fff; box-shadow: 0 1px 6px rgb(0 0 0 / 0.4); }
+.yo::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: var(--halo, 40px); height: var(--halo, 40px); translate: -50% -50%;
+  border-radius: 50%; background: rgb(30 136 229 / 0.18); border: 1px solid rgb(30 136 229 / 0.4); z-index: -1;
+}
+
+/* Modo «Ir»: el mapa de la ficha a pantalla completa */
+.navegando { overflow: hidden; }
+.navegando .ruta-caja .mapa-marco { position: fixed; inset: 0; z-index: 40; height: auto; min-height: 0; }
+.ir-cartel {
+  position: absolute; z-index: 3; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px;
+  background: #083328; color: #fff; box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
+}
+.ir-flecha { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--mango); color: #083328; }
+.ir-flecha:empty { display: none; }
+.ir-flecha svg { width: 34px; height: 34px; stroke-width: 2.6; }
+.ir-dist { display: block; font: 900 1.625rem / 1.05 Gabarito, sans-serif; }
+.ir-dist:empty { display: none; }
+.ir-texto { font-weight: 700; font-size: 1.0625rem; line-height: 1.3; }
+.ir-luego { display: block; margin-top: 2px; color: #b9dccd; font-size: 0.875rem; }
+.ir-luego:empty { display: none; }
+.ir-barra {
+  position: absolute; z-index: 3; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 18px;
+  border-radius: 20px; background: var(--papel); color: var(--tinta); box-shadow: var(--sombra-alta);
+}
+.ir-barra b { font: 800 1.25rem Gabarito, sans-serif; }
+.ir-eta { color: var(--suave); font-size: 0.9375rem; white-space: nowrap; }
+.ir-botones { display: flex; gap: 8px; }
+.ir-barra .boton { min-height: 46px; padding-inline: 18px; }
+@media (min-width: 700px) { .ir-cartel, .ir-barra { left: 50%; right: auto; width: 520px; translate: -50% 0; } }
+.navegando .maplibregl-ctrl-bottom-right { bottom: 84px; }
+@media (max-width: 400px) { .hoja-lista li { grid-template-columns: 46px 24px 1fr; gap: 6px; } .hoja-icono { width: 24px; height: 24px; border-radius: 8px; } .hoja-icono svg { width: 16px; height: 16px; } }

@@ -3,27 +3,33 @@
 
 import { t } from './idioma';
 
-type Punto = [number, number];
-interface RedArchivo { nodos: number[]; tramos: [number, number, number, number[]][] }
-interface Tramo { a: number; b: number; metros: number; linea: Punto[]; largo: number }
-interface Red { nodos: Punto[]; tramos: Tramo[]; vecinos: { tramo: number; otro: number }[][] }
+export type Punto = [number, number];
+interface RedArchivo { nodos: number[]; clases: string[]; nombres: string[]; tramos: [number, number, number, number[], number, number][] }
+interface Tramo { a: number; b: number; metros: number; linea: Punto[]; largo: number; clase: string; nombre: string }
+export interface Red { nodos: Punto[]; tramos: Tramo[]; vecinos: { tramo: number; otro: number }[][] }
+
+/**
+ * Un trozo de la ruta, en el sentido del viaje: un tramo de la red (o parte de él, al inicio y al final).
+ * «nodo» es el cruce donde termina (-1 en el último).
+ */
+export interface Pieza { tramo: number; linea: Punto[]; metros: number; clase: string; nombre: string; nodo: number }
 
 /** Más lejos que esto de cualquier carretera conocida, se considera fuera de la zona del mapa. */
 const LEJOS_M = 3000;
 
 // Metros aproximados a esta latitud (la misma cuenta que herramientas/preparar_mapa.py).
-const metros = (p: Punto, q: Punto) => Math.hypot((p[0] - q[0]) * 109900, (p[1] - q[1]) * 110600);
+export const metros = (p: Punto, q: Punto) => Math.hypot((p[0] - q[0]) * 109900, (p[1] - q[1]) * 110600);
 
 let red: Promise<Red> | undefined;
-function cargarRed(): Promise<Red> {
+export function cargarRed(): Promise<Red> {
   red ??= fetch('/datos/red.json').then((r) => {
     if (!r.ok) throw new Error(`red.json: ${r.status}`);
     return r.json() as Promise<RedArchivo>;
-  }).then(({ nodos: planos, tramos: crudos }) => {
+  }).then(({ nodos: planos, clases, nombres, tramos: crudos }) => {
     const nodos: Punto[] = [];
     for (let i = 0; i < planos.length; i += 2) nodos.push([planos[i], planos[i + 1]]);
     const vecinos: Red['vecinos'] = nodos.map(() => []);
-    const tramos = crudos.map(([a, b, m, medio], i) => {
+    const tramos = crudos.map(([a, b, m, medio, clase, nombre], i) => {
       const linea: Punto[] = [nodos[a]];
       for (let k = 0; k < medio.length; k += 2) linea.push([medio[k], medio[k + 1]]);
       linea.push(nodos[b]);
@@ -31,7 +37,7 @@ function cargarRed(): Promise<Red> {
       for (let k = 1; k < linea.length; k++) largo += metros(linea[k - 1], linea[k]);
       vecinos[a].push({ tramo: i, otro: b });
       vecinos[b].push({ tramo: i, otro: a });
-      return { a, b, metros: m, linea, largo: largo || 1 };
+      return { a, b, metros: m, linea, largo: largo || 1, clase: clases[clase], nombre: nombres[nombre] };
     });
     return { nodos, tramos, vecinos };
   });
@@ -103,7 +109,7 @@ class Cola {
 }
 
 export type ResultadoRuta =
-  | { tipo: 'ruta'; via: Punto[]; metros: number; distanciaAVia: number }
+  | { tipo: 'ruta'; via: Punto[]; metros: number; distanciaAVia: number; piezas: Pieza[] }
   | { tipo: 'fuera'; distancia: number }
   | { tipo: 'sin-camino' };
 
@@ -147,19 +153,31 @@ export async function rutaDesde(origen: Punto, destino: Punto): Promise<Resultad
   }
   const mejor = opciones.reduce((a, b) => (b.total < a.total ? b : a));
   if (!Number.isFinite(mejor.total)) return { tipo: 'sin-camino' };
-  if (mejor.nodo === -1) return { tipo: 'ruta', via: mejor.final, metros: mejor.total, distanciaAVia: ini.distancia };
-
-  // Se reconstruye hacia atrás, del destino al punto de partida.
-  const atras: Punto[] = [...mejor.final].reverse();
-  let n = mejor.nodo;
-  while (previo[n] !== -1) {
-    const t = r.tramos[previo[n]];
-    const desdeOtro = t.a === n ? [...t.linea] : [...t.linea].reverse(); // de n hacia el otro extremo
-    atras.push(...desdeOtro.slice(1));
-    n = t.a === n ? t.b : t.a;
+  const pieza = (t: Tramo, tramo: number, linea: Punto[], m: number, nodo: number): Pieza =>
+    ({ tramo, linea, metros: m, clase: t.clase, nombre: t.nombre, nodo });
+  let piezas: Pieza[];
+  if (mejor.nodo === -1) {
+    piezas = [pieza(tIni, ini.tramo, mejor.final, mejor.total, -1)];
+  } else {
+    // Tramos recorridos, del destino hacia atrás; luego se dan vuelta.
+    const cadena: Pieza[] = [];
+    let n = mejor.nodo;
+    while (previo[n] !== -1) {
+      const t = r.tramos[previo[n]];
+      const llegaPorB = t.b === n;
+      cadena.push(pieza(t, previo[n], llegaPorB ? t.linea : [...t.linea].reverse(), t.metros, n));
+      n = llegaPorB ? t.a : t.b;
+    }
+    const primera = n === tIni.a ? ini.haciaA : ini.haciaB; // del punto de partida al cruce n
+    piezas = [
+      pieza(tIni, ini.tramo, primera, n === tIni.a ? ini.hastaA : ini.hastaB, n),
+      ...cadena.reverse(),
+      pieza(tFin, fin.tramo, mejor.final, mejor.nodo === tFin.a ? fin.hastaA : fin.hastaB, -1),
+    ];
   }
-  atras.push(...(n === tIni.a ? ini.haciaA : ini.haciaB).slice().reverse().slice(1));
-  return { tipo: 'ruta', via: atras.reverse(), metros: mejor.total, distanciaAVia: ini.distancia };
+  const via: Punto[] = [];
+  for (const p of piezas) via.push(...(via.length ? p.linea.slice(1) : p.linea));
+  return { tipo: 'ruta', via, metros: mejor.total, distanciaAVia: ini.distancia, piezas };
 }
 
 /** Pide la ubicación al celular (con permiso de la persona). */

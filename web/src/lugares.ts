@@ -25,7 +25,7 @@ export interface Lugar {
 export interface Foto { grande: string; chica: string; ancho: number; alto: number; texto: string; textoEn?: string; autor: string; /** Altura del punto de interés, en %, para recortarla. */ foco: number }
 
 type Punto = [lon: number, lat: number];
-export interface Ruta { metros: number; metros_pie: number; aproximado: boolean; via: Punto[]; pie: Punto[] }
+export interface Ruta { metros: number; metros_pie: number; aproximado: boolean; pie_sube?: number; pie_baja?: number; via: Punto[]; pie: Punto[] }
 export interface Servicio { recurso: number; tipo: string; es: string; en?: string; provisional: boolean }
 export interface Guia { lugares: Lugar[]; rutas: Record<string, Ruta>; servicios: Servicio[] }
 

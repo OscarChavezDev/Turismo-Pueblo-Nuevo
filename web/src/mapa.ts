@@ -20,8 +20,16 @@ export interface MapaGuia {
   acercar(lugar: Lugar): void;
   verRuta(): void;
   recorrer(): void;
-  /** Cambia la ruta dibujada (por ejemplo, desde la ubicación del turista) y la encuadra. */
-  cambiarRuta(via: [number, number][], pie: [number, number][], salida: string): void;
+  /** Cambia la ruta dibujada (por ejemplo, desde la ubicación del turista) y, si no se indica lo contrario, la encuadra. */
+  cambiarRuta(via: [number, number][], pie: [number, number][], salida: string, encuadrar?: boolean): void;
+  /** Modo «Ir»: sin controles, se mueve con un dedo y, al salir, vuelve a mostrar la ruta completa. */
+  navegar(activo: boolean): void;
+  /** Punto azul con la posición del turista y su margen de error en metros (null lo quita). */
+  posicion(punto: [number, number] | null, precision?: number): void;
+  /** Lleva la cámara a la posición, mirando hacia donde sigue la ruta. */
+  seguir(punto: [number, number], rumbo: number): void;
+  /** Avisa cuando la persona mueve el mapa con el dedo (para dejar de seguirla). */
+  alArrastrar(aviso: (() => void) | null): void;
   cerrar(): void;
 }
 
@@ -222,6 +230,13 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
   agregarMarcadores(mapa, lugar ? [lugar] : guia.lugares, (tocado) => { acercar(tocado); alTocar?.(tocado); });
   cambiarVista(true, false);
 
+  const yo = document.createElement('div');
+  yo.className = 'yo';
+  const marcaYo = new Marker({ element: yo });
+  let alArrastrar: (() => void) | null = null;
+  mapa.on('dragstart', () => alArrastrar?.());
+  const sinRelleno = { top: 0, bottom: 0, left: 0, right: 0 };
+
   // El mapa pasa al día o a la noche junto con la página.
   const alCambiarTema = () => {
     ponerLuz(oscuro());
@@ -234,14 +249,47 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
     acercar,
     verRuta: () => encuadrar(),
     recorrer,
-    cambiarRuta(via, pie, etiqueta) {
+    cambiarRuta(via, pie, etiqueta, encuadrarla = true) {
       ruta = { via, pie };
       trazo = [...via, ...pie.slice(1)];
       limites = new LngLatBounds();
       trazo.forEach((p) => limites.extend(p));
       dibujarRuta(etiqueta);
-      encuadrar();
+      if (encuadrarla) encuadrar();
     },
+    navegar(activo) {
+      detenerPaseo();
+      controles.hidden = activo;
+      if (lugar) {
+        if (activo) mapa.cooperativeGestures.disable();
+        else mapa.cooperativeGestures.enable();
+      }
+      requestAnimationFrame(() => {
+        mapa.resize();
+        if (!activo) {
+          marcaYo.remove();
+          mapa.setPadding(sinRelleno);
+          encuadrar(false);
+        }
+      });
+    },
+    posicion(punto, precision = 0) {
+      if (!punto) return void marcaYo.remove();
+      // Metros por píxel con baldosas de 512 px, para dibujar el margen de error a escala.
+      const mpp = (40075016.686 * Math.cos((punto[1] * Math.PI) / 180)) / (512 * 2 ** mapa.getZoom());
+      yo.style.setProperty('--halo', `${Math.min(160, Math.max(28, (2 * precision) / mpp))}px`);
+      marcaYo.setLngLat(punto).addTo(mapa);
+    },
+    seguir(punto, rumbo) {
+      // La posición queda en el tercio de abajo, para ver lo que viene.
+      const alto = mapa.getContainer().clientHeight;
+      mapa.easeTo({
+        center: punto, bearing: rumbo, zoom: 16.3, pitch: en3D ? 55 : 0,
+        padding: { ...sinRelleno, top: alto * 0.38 },
+        duration: sinMovimiento.matches ? 0 : 900,
+      });
+    },
+    alArrastrar(aviso) { alArrastrar = aviso; },
     cerrar() {
       detenerPaseo();
       removeEventListener('tema', alCambiarTema);

@@ -287,6 +287,102 @@ test('ruta desde mi ubicación: desde la Plaza coincide con la ruta guardada y d
   assert.match(lima, /fuera de la zona/);
 });
 
+test('paso a paso de las 5 rutas, en español e inglés (km crecientes, salida y llegada)', async () => {
+  for (const idioma of ['es', 'en']) {
+    const { pagina, contexto, errores } = await pestana(chrome, { pantalla: CELULAR, idioma });
+    for (const lugar of lugares) {
+      await pagina.goto(`${servidor.url}/lugar/${lugar.slug}#ruta`, { waitUntil: 'load' });
+      await pagina.waitForSelector('.hoja:not([hidden])', { timeout: 30000 });
+      const pasos = await pagina.$$eval('.hoja-lista li', (lista) => lista.map((li) => ({
+        giro: li.dataset.giro, km: li.querySelector('.hoja-km').textContent, texto: li.textContent.trim().replace(/\s+/g, ' '),
+      })));
+      const metros = pasos.map((p) => (p.km.startsWith('km') ? Number(p.km.slice(3)) * 1000 : Number.parseFloat(p.km)));
+      const detalle = `${idioma} ${lugar.slug}: ${pasos.map((p) => p.texto).join(' / ')}`;
+      assert.equal(pasos[0].giro, 'salida', detalle);
+      assert.match(pasos[0].texto, /Plaza de Armas/, detalle);
+      assert.ok(['fin', 'pie'].includes(pasos.at(-1).giro), detalle);
+      assert.ok(pasos.at(-1).texto.includes(lugar.nombre), detalle);
+      assert.ok(metros.every((m, i) => i === 0 || m >= metros[i - 1]), detalle);
+      assert.ok(metros.at(-1) > 20000, detalle);
+      assert.ok(pasos.filter((p) => p.giro !== 'pasa').length <= 12, detalle);
+      assert.doesNotMatch(detalle, /undefined|null|NaN/);
+      if (idioma === 'en') assert.doesNotMatch(detalle, /\b(Gira|Sigue|Pasas|Llegas|Camina|Mantente|Sal de)\b/, detalle);
+    }
+    await contexto.close();
+    assert.deepEqual(errores, []);
+  }
+});
+
+test('modo «Ir»: sigue el GPS, avisa giros, recalcula al salirse, llega y sale con «Salir» o «atrás»', async () => {
+  const ruta = (await (await fetch(`${servidor.url}/datos/rutas.json`)).json())['laguna-de-los-milagros'];
+  const linea = [...ruta.via, ...ruta.pie.slice(1)];
+  const largo = (a, b) => Math.hypot((a[0] - b[0]) * 109900, (a[1] - b[1]) * 110600);
+  const largos = [0];
+  for (let i = 1; i < linea.length; i++) largos.push(largos[i - 1] + largo(linea[i - 1], linea[i]));
+  const en = (m) => {
+    const i = Math.max(1, largos.findIndex((l) => l >= m));
+    if (m >= largos.at(-1)) return linea.at(-1);
+    const f = (m - largos[i - 1]) / (largos[i] - largos[i - 1]);
+    return [linea[i - 1][0] + (linea[i][0] - linea[i - 1][0]) * f, linea[i - 1][1] + (linea[i][1] - linea[i - 1][1]) * f];
+  };
+  const { pagina, contexto, errores } = await pestana(chrome, { pantalla: CELULAR, tema: 'oscuro' });
+  await contexto.overridePermissions(servidor.url, ['geolocation']);
+  const ir = async ([lon, lat]) => { await pagina.setGeolocation({ latitude: lat, longitude: lon, accuracy: 8 }); await espera(1300); };
+  const leer = () => pagina.evaluate(() => Object.fromEntries(['dist', 'texto', 'luego', 'falta'].map((k) => [k, document.querySelector(`.ir-${k}`)?.textContent ?? ''])));
+  const km = (falta) => Number.parseFloat(falta.replace(/^\D+/, '')) * (/ km/.test(falta) ? 1000 : 1);
+  await ir(linea[0]);
+  await pagina.goto(`${servidor.url}/lugar/laguna-de-los-milagros#ruta`, { waitUntil: 'load' });
+  const ficha = pagina.url();
+  // Se pulsa apenas aparece el botón, sin esperar al mapa: debe arrancar igual.
+  await pagina.waitForSelector('[data-accion="ir"]');
+  await pagina.click('[data-accion="ir"]');
+  await pagina.waitForFunction(() => document.querySelector('.ir-falta')?.textContent, { timeout: 30000 });
+
+  await ir(en(300));
+  await ir(en(310));
+  const giro = await leer();
+  assert.match(giro.texto, /derecha.*PE-18A/, JSON.stringify(giro));
+  assert.match(giro.dist, /^En 1\d0 m$/, JSON.stringify(giro));
+  const enPantalla = await pagina.$$eval('.ir-cartel, .ir-barra', (cajas) => cajas.every((c) => {
+    const r = c.getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+  }));
+  assert.ok(enPantalla);
+
+  await ir(en(4000));
+  await ir(en(4010));
+  const lejos = await leer();
+  assert.match(lejos.texto, /^Sigue por .*PE-18A/, JSON.stringify(lejos));
+  assert.ok(km(lejos.falta) < km(giro.falta), `${lejos.falta} / ${giro.falta}`);
+
+  // 400 m al costado de la carretera, varias lecturas: se busca otro camino desde ahí.
+  const sobre = await (async () => { await ir(en(8000)); await ir(en(8010)); return leer(); })();
+  const [lon, lat] = en(8000);
+  await espera(10000);
+  for (let k = 0; k < 6; k++) await ir([lon + 0.0036 + k * 0.00002, lat]);
+  await pagina.waitForFunction((antes) => document.querySelector('.ir-falta').textContent !== antes, { timeout: 20000 }, sobre.falta);
+  assert.ok(km((await leer()).falta) > km(sobre.falta), 'tras recalcular, desde el costado falta más');
+
+  await ir(linea.at(-1));
+  await ir(linea.at(-1));
+  assert.match((await leer()).texto, /Llegaste a Laguna de los Milagros/);
+
+  await pagina.click('.ir-salir');
+  await espera(800);
+  const fuera = await pagina.evaluate(() => [document.body.classList.contains('navegando'), !!document.querySelector('.ir-cartel'), location.href]);
+  assert.deepEqual(fuera, [false, false, ficha]);
+
+  // El botón «atrás» del celular sale del modo, no de la página.
+  await pagina.click('[data-accion="ir"]');
+  await pagina.waitForSelector('.ir-cartel');
+  await pagina.goBack();
+  await espera(800);
+  const atras = await pagina.evaluate(() => [document.body.classList.contains('navegando'), !!document.querySelector('.ir-cartel'), location.href]);
+  assert.deepEqual(atras, [false, false, ficha]);
+  await contexto.close();
+  assert.deepEqual(errores, []);
+});
+
 test('sin señal: después de la primera visita la guía y el mapa abren sin internet', async () => {
   const { pagina, contexto } = await pestana(chrome, { pantalla: CELULAR });
   await pagina.goto(`${servidor.url}/`, { waitUntil: 'load' });
