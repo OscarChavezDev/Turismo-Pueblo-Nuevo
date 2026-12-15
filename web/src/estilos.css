@@ -325,9 +325,22 @@ h2 { font-size: clamp(1.875rem, 4.6vw, 3rem); font-weight: 800; }
 .ruta-caja { display: grid; margin-top: 18px; border-radius: 24px; overflow: hidden; background: var(--papel); box-shadow: var(--sombra); }
 .ruta-caja .mapa-marco { height: min(70vh, 560px); }
 .ruta-texto { padding: 22px; }
-.ruta-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ruta-botones { display: grid; gap: 10px; }
 .ruta-botones[hidden] { display: none; }
-.ruta-botones .boton { padding-inline: 18px; }
+/* «Ir ahora»: la acción principal, con lo que hace dicho debajo. */
+.boton.ir { justify-content: flex-start; gap: 14px; min-height: 64px; padding: 10px 18px; border-radius: 18px; text-align: left; line-height: 1.2; }
+.boton.ir svg { flex: none; width: 26px; height: 26px; }
+.boton.ir span { display: grid; gap: 2px; font-size: 1.0625rem; }
+.boton.ir small { font-weight: 500; font-size: 0.8125rem; opacity: 0.8; }
+/* Cómo mirar la ruta en el mapa: cuatro mosaicos parejos. */
+.ruta-vistas { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.ruta-vistas button {
+  display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 64px; padding: 8px 4px;
+  border: 0; border-radius: 14px; background: var(--elevado); color: var(--tinta); font: 700 0.8125rem / 1.15 Figtree, sans-serif; text-align: center;
+}
+.ruta-vistas button:hover { background: var(--linea); }
+.ruta-vistas button:disabled { opacity: 0.6; }
+.ruta-vistas svg { width: 22px; height: 22px; color: var(--ruta); }
 .pasos { counter-reset: paso; margin-top: 22px; }
 .pasos li { position: relative; padding: 2px 0 18px 46px; counter-increment: paso; }
 .pasos li::before {

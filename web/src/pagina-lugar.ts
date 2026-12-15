@@ -7,12 +7,22 @@ import type { hojaDeRuta, Llegada } from './hoja';
 import type { Pieza } from './ubicacion';
 import { etiquetaTipo, fotoReal, imagen, tarjeta } from './tarjeta';
 
+const svg = (d: string, relleno = false) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${relleno ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
+const ICONO_RUTA = {
+  ir: svg('<path d="M12 2.5 4.8 20.2a.6.6 0 0 0 .85.75L12 17.6l6.35 3.35a.6.6 0 0 0 .85-.75z"/>', true),
+  recorrer: svg('<path d="M5 18.5c5 0 3-7 7-7s2-7 7-7"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="4.5" r="1.8"/>'),
+  ruta: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  llegada: svg('<path d="M6 21V4M6 4h11l-2.5 4.5L17 13H6"/>'),
+  aqui: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/>'),
+};
+
 export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagina {
   const ruta = guia.rutas[lugar.slug];
   const servicios = guia.servicios.filter((s) => s.recurso === lugar.codigo && s.tipo !== 'entrada' && s.tipo !== 'basura');
   const otros = guia.lugares.filter((l) => l !== lugar)
     .sort((a, b) => lejania(a, lugar) - lejania(b, lugar)).slice(0, 3);
   const texto = textos(lugar);
+  const gps = 'geolocation' in navigator;
 
   sitio.innerHTML = `
     <article>
@@ -78,11 +88,13 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
           <div class="mapa-marco"><div class="mapa" aria-label="${t(`Mapa de la ruta a ${lugar.nombre}`, `Map of the route to ${lugar.nombre}`)}"></div></div>
           <div class="ruta-texto">
             <div class="ruta-botones">
-              ${'geolocation' in navigator ? `<button class="boton ir" type="button" data-accion="ir">${t('Ir ahora', 'Start')}</button>` : ''}
-              <button class="boton ${'geolocation' in navigator ? 'claro' : ''}" type="button" data-accion="recorrer">${t('Recorrer la ruta', 'Fly the route')}</button>
-              <button class="boton claro" type="button" data-accion="ruta">${t('Ruta completa', 'Whole route')}</button>
-              <button class="boton claro" type="button" data-accion="llegada">${t('Ver la llegada', 'See the arrival')}</button>
-              ${'geolocation' in navigator ? `<button class="boton claro" type="button" data-accion="desde-aqui">${t('Desde mi ubicación', 'From where I am')}</button>` : ''}
+              ${gps ? `<button class="boton ir" type="button" data-accion="ir">${ICONO_RUTA.ir}<span>${t('Ir ahora', 'Start')}<small>${t('Guía con GPS, también sin señal', 'GPS guidance, works offline')}</small></span></button>` : ''}
+              <div class="ruta-vistas" role="group" aria-label="${t('Ver en el mapa', 'Show on the map')}">
+                <button type="button" data-accion="recorrer">${ICONO_RUTA.recorrer}<span>${t('Recorrer', 'Fly over')}</span></button>
+                <button type="button" data-accion="ruta">${ICONO_RUTA.ruta}<span>${t('Completa', 'Whole route')}</span></button>
+                <button type="button" data-accion="llegada">${ICONO_RUTA.llegada}<span>${t('Llegada', 'Arrival')}</span></button>
+                ${gps ? `<button type="button" data-accion="desde-aqui">${ICONO_RUTA.aqui}<span>${t('Desde aquí', 'From here')}</span></button>` : ''}
+              </div>
             </div>
             <div class="ruta-aviso" role="status" hidden></div>
             <ol class="pasos">${texto.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>

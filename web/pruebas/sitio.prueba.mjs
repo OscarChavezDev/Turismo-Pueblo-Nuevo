@@ -66,7 +66,7 @@ test('todas las páginas abren sin errores ni desbordes, en celular y PC, en amb
 test('en inglés no quedan textos de la interfaz en español', async () => {
   // Frases propias de la interfaz; los nombres de los lugares sí van en español.
   const FRASES = ['Cómo llegar', 'Ingreso libre', 'Ver la ruta', 'Ten en cuenta', 'Todos los lugares', 'Desde Tingo María',
-    'Por carretera', 'A pie', 'Libre', 'Antes de salir', 'Ver todo', 'Sin conexión', 'Confirmado por', 'Recorrer la ruta',
+    'Por carretera', 'A pie', 'Libre', 'Antes de salir', 'Ver todo', 'Sin conexión', 'Confirmado por', 'Recorrer', 'Guía con GPS',
     'Qué hay', 'Así se ve', 'También cerca', 'Lugares', 'Foto real', 'por persona', 'de viaje'];
   const { pagina, contexto } = await pestana(chrome, { pantalla: CELULAR, idioma: 'en' });
   const encontrados = [];

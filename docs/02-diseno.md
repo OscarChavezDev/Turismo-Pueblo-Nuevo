@@ -93,7 +93,7 @@ La guía es primero un sitio web: se recorren los lugares y, dentro de cada uno,
 
 ### Ruta
 
-El mapa de la ficha enmarca el recorrido desde la Plaza de Armas. Línea continua para la carretera y punteada para el tramo a pie. El botón «Recorrer la ruta» sobrevuela el camino hasta el lugar. Para no atrapar el desplazamiento de la página en el celular, el mapa se mueve con dos dedos.
+El mapa de la ficha enmarca el recorrido desde la Plaza de Armas. Línea continua para la carretera y punteada para el tramo a pie. Junto al mapa, «Ir ahora» (solo con GPS) es la acción principal; debajo, cuatro mosaicos para mirar la ruta: «Recorrer» sobrevuela el camino, «Completa» la enmarca entera, «Llegada» acerca al lugar y «Desde aquí» la traza desde la ubicación del turista. Para no atrapar el desplazamiento de la página en el celular, el mapa se mueve con dos dedos.
 
 ### Sin mapa interactivo
 
