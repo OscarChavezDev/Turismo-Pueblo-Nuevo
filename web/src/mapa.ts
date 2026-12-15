@@ -1,0 +1,220 @@
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+import { LngLatBounds, Map, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import urlTrabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { agregarDetalles, LUZ } from './detalles';
+import { estilo } from './estilo';
+import { SERVICIOS, TIPOS, type Guia, type Lugar } from './lugares';
+import { agregarMarcadores } from './marcadores';
+
+setWorkerUrl(urlTrabajador);
+
+const RELIEVE = { source: 'relieve', exaggeration: 1.4 };
+const INCLINACION = 66;
+const MUNICIPALIDAD: [number, number] = [-76.0607, -9.0787];
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+
+export interface MapaGuia {
+  acercar(lugar: Lugar): void;
+  verRuta(): void;
+  recorrer(): void;
+  cerrar(): void;
+}
+
+interface Opciones {
+  /** Con un lugar, el mapa muestra su ruta; sin él, el distrito completo. */
+  lugar?: Lugar;
+  alTocar?: (lugar: Lugar) => void;
+  alVerTodo?: () => void;
+}
+
+/** Íconos de los edificios que sirven de referencia. */
+const REFERENCIAS: Record<string, { color: string; trazo: string }> = {
+  municipalidad: { color: '#c24a36', trazo: 'M4 20h16M5 18v-8m4.700 8v-8m4.600 8v-8M19 18v-8M4 8h16l-8-5z' },
+  colegio: { color: '#a8641a', trazo: 'M2 10l10-5 10 5-10 5zM6 12.500v5c3 2.700 9 2.700 12 0v-5' },
+  comisaria: { color: '#2f6fb3', trazo: 'M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z' },
+};
+
+async function agregarIconos(mapa: Map) {
+  const iconos = { ...REFERENCIAS, ...Object.fromEntries(Object.entries(SERVICIOS).map(([k, v]) => [`s-${k}`, v])) };
+  await Promise.all(Object.entries(iconos).map(async ([nombre, { color, trazo }]) => {
+    const radio = nombre.startsWith('s-') ? 20 : 12;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="${radio}" fill="${color}" stroke="#fffaf0" stroke-width="4"/><path transform="translate(12 12)" d="${trazo}" fill="none" stroke="#fffaf0" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    const imagen = new Image(96, 96);
+    imagen.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    await imagen.decode();
+    if (!mapa.hasImage(nombre)) mapa.addImage(nombre, imagen, { pixelRatio: 2 });
+  }));
+}
+
+export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar, alVerTodo }: Opciones): Promise<MapaGuia> {
+  // Las letras del mapa se dibujan con esta fuente, así que debe estar lista antes.
+  await document.fonts.load('16px "Letras del mapa"');
+  const ruta = lugar && guia.rutas[lugar.slug];
+  const trazo = ruta ? [...ruta.via, ...ruta.pie.slice(1)] : [];
+
+  const limites = new LngLatBounds();
+  if (ruta) trazo.forEach((p) => limites.extend(p));
+  else {
+    guia.lugares.forEach((l) => limites.extend([l.lon, l.lat]));
+    limites.extend(MUNICIPALIDAD);
+  }
+
+  const mapa = new Map({
+    container: sitio,
+    style: estilo,
+    bounds: limites,
+    fitBoundsOptions: { padding: 50 },
+    minZoom: 9.5,
+    maxZoom: 18,
+    maxPitch: 78,
+    maxBounds: [[-76.32, -9.44], [-75.74, -8.9]],
+    pixelRatio: Math.min(devicePixelRatio, 2),
+    attributionControl: { compact: true },
+    // Dentro de una ficha, un dedo sigue bajando la página y dos mueven el mapa.
+    cooperativeGestures: Boolean(lugar),
+    locale: {
+      'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl y la rueda para acercar el mapa',
+      'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ y la rueda para acercar el mapa',
+      'CooperativeGesturesHandler.MobileHelpText': 'Usa dos dedos para mover el mapa',
+      'AttributionControl.ToggleAttribution': 'Ver créditos del mapa',
+    },
+  });
+  mapa.touchZoomRotate.enableRotation();
+
+  const controles = document.createElement('div');
+  controles.className = 'controles';
+  controles.innerHTML = `
+    <div class="vista" role="group" aria-label="Vista del mapa">
+      <button type="button" data-vista="2d">2D</button><button type="button" data-vista="3d">3D</button>
+    </div>
+    ${lugar ? '' : '<button type="button" class="suelto">Ver todo</button>'}`;
+  sitio.parentElement!.append(controles);
+  const [boton2D, boton3D] = controles.querySelectorAll<HTMLButtonElement>('.vista button');
+
+  let en3D = true;
+  let paseo = 0;
+  const viajero = document.createElement('div');
+  viajero.className = 'viajero';
+  const marcaViajero = new Marker({ element: viajero });
+
+  function detenerPaseo() {
+    cancelAnimationFrame(paseo);
+    paseo = 0;
+    marcaViajero.remove();
+  }
+
+  function encuadrar(animar = true) {
+    detenerPaseo();
+    const { clientWidth: ancho, clientHeight: alto } = sitio;
+    const lado = ancho < 500 ? 36 : 60;
+    mapa.fitBounds(limites, {
+      padding: { top: Math.min(alto * 0.18, 130), right: lado, bottom: Math.min(alto * 0.18, 110), left: lado },
+      // En pantallas altas se mira más desde arriba: los pines se separan y sobra menos cielo.
+      pitch: !en3D ? 0 : lugar || alto > ancho ? 48 : INCLINACION,
+      bearing: en3D ? -18 : 0,
+      duration: animar && !sinMovimiento.matches ? 1400 : 0,
+    });
+  }
+
+  function cambiarVista(tresD: boolean, animar = true) {
+    en3D = tresD;
+    mapa.setTerrain(tresD ? RELIEVE : null);
+    if (tresD) mapa.dragRotate.enable();
+    else mapa.dragRotate.disable();
+    boton2D.setAttribute('aria-pressed', String(!tresD));
+    boton3D.setAttribute('aria-pressed', String(tresD));
+    encuadrar(animar);
+  }
+
+  function acercar(destino: Lugar) {
+    detenerPaseo();
+    const { acercar: zoom, rumbo = -18 } = TIPOS[destino.tipo];
+    mapa.flyTo({
+      center: [destino.lon, destino.lat], zoom,
+      pitch: en3D ? INCLINACION : 0,
+      bearing: en3D ? rumbo : 0,
+      duration: sinMovimiento.matches ? 0 : 2200,
+    });
+  }
+
+  /** Vuela sobre la ruta, de la Plaza de Armas al lugar, en unos 30 segundos. */
+  function recorrer() {
+    detenerPaseo();
+    if (!ruta || !lugar) return;
+    if (sinMovimiento.matches) return acercar(lugar);
+    if (!en3D) cambiarVista(true, false);
+    const largos = [0];
+    for (let i = 1; i < trazo.length; i++) {
+      const [a, b] = [trazo[i - 1], trazo[i]];
+      largos.push(largos[i - 1] + Math.hypot((a[0] - b[0]) * 109900, (a[1] - b[1]) * 110600));
+    }
+    const total = largos.at(-1)!;
+    const en = (m: number): [number, number] => {
+      const i = Math.max(1, largos.findIndex((l) => l >= m));
+      const f = (m - largos[i - 1]) / (largos[i] - largos[i - 1] || 1);
+      return [0, 1].map((k) => trazo[i - 1][k] + (trazo[i][k] - trazo[i - 1][k]) * f) as [number, number];
+    };
+    const rumboEn = (m: number) => {
+      const a = en(Math.max(0, m - 500)), b = en(Math.min(total, m + 900));
+      return (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI;
+    };
+    let giro = rumboEn(0);
+    let previo = 0;
+    let avance = 0;
+    marcaViajero.setLngLat(trazo[0]).addTo(mapa);
+    const paso = (ahora: number) => {
+      const dt = Math.min(0.05, previo ? (ahora - previo) / 1000 : 0);
+      previo = ahora;
+      // Más despacio al llegar, para ver el lugar.
+      const ritmo = Math.min(1, 0.12 + (total - avance) / 4000);
+      avance = Math.min(total, avance + (total / 26) * ritmo * dt);
+      const punto = en(avance);
+      giro += (((rumboEn(avance) - giro + 540) % 360) - 180) * Math.min(1, dt * 1.3);
+      marcaViajero.setLngLat(punto);
+      mapa.jumpTo({ center: punto, bearing: giro, pitch: 62, zoom: 14.2 + 1.6 * Math.max(0, 1 - (total - avance) / 5000) });
+      if (avance < total) paseo = requestAnimationFrame(paso);
+      else acercar(lugar);
+    };
+    paseo = requestAnimationFrame(paso);
+  }
+
+  boton2D.addEventListener('click', () => cambiarVista(false));
+  boton3D.addEventListener('click', () => cambiarVista(true));
+  controles.querySelector('.suelto')?.addEventListener('click', () => { alVerTodo?.(); encuadrar(); });
+  mapa.on('mousedown', detenerPaseo);
+  mapa.on('touchstart', detenerPaseo);
+  if (sitio.clientWidth < 500) {
+    // En pantallas chicas los créditos empiezan plegados en su botón; el pie de página los muestra completos.
+    mapa.once('idle', () => sitio.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
+  }
+  if (import.meta.env.DEV) Object.assign(window, { mapa, LUZ });
+
+  mapa.once('style.load', () => agregarIconos(mapa).catch(console.error));
+  await new Promise<void>((listo) => mapa.once('load', () => listo()));
+  if (ruta) {
+    const linea = (coordinates: number[][], tramo: string) =>
+      ({ type: 'Feature' as const, properties: { tramo }, geometry: { type: 'LineString' as const, coordinates } });
+    mapa.getSource<GeoJSONSource>('ruta')!.setData({
+      type: 'FeatureCollection', features: [linea(ruta.via, 'via'), linea(ruta.pie, 'pie')],
+    });
+    const salida = document.createElement('div');
+    salida.className = 'salida';
+    salida.textContent = 'Plaza de Armas';
+    new Marker({ element: salida, anchor: 'bottom' }).setLngLat(ruta.via[0]).addTo(mapa);
+  }
+  agregarDetalles(mapa, 'ruta-borde').catch(console.error);
+  agregarMarcadores(mapa, lugar ? [lugar] : guia.lugares, (tocado) => { acercar(tocado); alTocar?.(tocado); });
+  cambiarVista(true, false);
+
+  return {
+    acercar,
+    verRuta: () => encuadrar(),
+    recorrer,
+    cerrar() {
+      detenerPaseo();
+      controles.remove();
+      mapa.remove();
+    },
+  };
+}

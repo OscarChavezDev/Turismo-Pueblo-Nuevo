@@ -1,0 +1,66 @@
+{
+ "laguna-de-los-milagros": [
+  {
+   "grande": "/fotos/milagros-orilla.webp",
+   "chica": "/fotos/milagros-orilla-chica.webp",
+   "ancho": 668,
+   "alto": 459,
+   "texto": "La laguna con sus casetas de techo de hoja y botes en la orilla",
+   "autor": "",
+   "foco": 50
+  },
+  {
+   "grande": "/fotos/milagros-bote.webp",
+   "chica": "/fotos/milagros-bote-chica.webp",
+   "ancho": 738,
+   "alto": 252,
+   "texto": "Visitantes con chaleco salvavidas en un paseo en canoa",
+   "autor": "",
+   "foco": 50
+  }
+ ],
+ "catarata-cachiyacu": [
+  {
+   "grande": "/fotos/cachiyacu-caida.webp",
+   "chica": "/fotos/cachiyacu-caida-chica.webp",
+   "ancho": 483,
+   "alto": 419,
+   "texto": "La caída de agua entre rocas con musgo, sobre una poza verde",
+   "autor": "",
+   "foco": 50
+  }
+ ],
+ "bosque-renaco": [
+  {
+   "grande": "/fotos/renaco-raices.webp",
+   "chica": "/fotos/renaco-raices-chica.webp",
+   "ancho": 1077,
+   "alto": 716,
+   "texto": "Renacos con raíces como columnas dentro del agua",
+   "autor": "",
+   "foco": 50
+  }
+ ],
+ "laguna-mistica": [
+  {
+   "grande": "/fotos/mistica-cerro.webp",
+   "chica": "/fotos/mistica-cerro-chica.webp",
+   "ancho": 960,
+   "alto": 1280,
+   "texto": "Pampa de pasto al pie del cerro, con la laguna sin agua el día de la foto",
+   "autor": "",
+   "foco": 64
+  }
+ ],
+ "cueva-del-dios-eros": [
+  {
+   "grande": "/fotos/cueva-entrada.webp",
+   "chica": "/fotos/cueva-entrada-chica.webp",
+   "ancho": 960,
+   "alto": 1280,
+   "texto": "La entrada de la cueva bajo una pared de roca cubierta de plantas",
+   "autor": "",
+   "foco": 70
+  }
+ ]
+}

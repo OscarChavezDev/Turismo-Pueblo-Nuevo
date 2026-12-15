@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "ClaudeInChromeDomain(www.facebook.com)",
+      "ClaudeInChromeDomain(www.google.com)"
+    ]
+  }
+}

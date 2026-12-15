@@ -1,0 +1,19 @@
+# Dependencias y compilados (se regeneran con npm install / npm run build)
+node_modules/
+web/dist/
+
+# Descargas de OpenStreetMap y del relieve (se regeneran con herramientas/preparar_mapa.py)
+herramientas/cache/
+__pycache__/
+
+# Base de datos del servidor: tiene las cuentas municipales, nunca va al repositorio
+servidor/datos/
+*.db
+*.db-wal
+*.db-shm
+
+# Configuración local y secretos
+.env
+.env.*
+*.log
+.vscode/

@@ -1,0 +1,10 @@
+{
+  "name": "Pueblo Nuevo · Guía turística",
+  "short_name": "Pueblo Nuevo",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f7f4",
+  "theme_color": "#083328",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

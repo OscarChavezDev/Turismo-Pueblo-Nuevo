@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pueblo Nuevo · Guía Turística</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin.css">
+<style>
+:root{--bg:#0b0d14;--panel:rgba(14,16,26,.88);--line:rgba(255,255,255,.09);--txt:#eef0f6;--mut:#9aa1b5;
+  --pink:#ff3e8a;--orange:#ff9a3c;--teal:#25e0c8;--violet:#9b5cff;--yellow:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+.bb{font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif}
+#app{display:grid;grid-template-columns:330px 1fr;grid-template-rows:64px 1fr;height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;gap:18px;padding:0 20px;
+  background:linear-gradient(90deg,#1a0f2e 0%,#3a1140 40%,#7a1f45 75%,#c2452d 100%);border-bottom:2px solid var(--pink)}
+.logo{font-size:38px;letter-spacing:2px;line-height:1;background:linear-gradient(180deg,#fff 30%,#ffc38a);-webkit-background-clip:text;color:transparent}
+.sub{font-size:12px;color:#ffd9e6;opacity:.85;line-height:1.3}
+.toggle{margin-left:auto;display:flex;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:10px;overflow:hidden}
+.toggle button{font-size:22px;letter-spacing:1px;padding:6px 22px;background:none;border:0;color:#fff;cursor:pointer}
+.toggle button.on{background:var(--pink);box-shadow:0 0 20px var(--pink)}
+.exp{font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;cursor:pointer}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.h{font-size:22px;letter-spacing:1.5px;color:var(--orange);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);background:#161a28;color:var(--mut);cursor:pointer}
+.chip.on{color:#fff;border-color:var(--teal);background:rgba(37,224,200,.15)}
+#list{overflow:auto;flex:1;padding:8px 10px}
+.card{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.card:hover{background:rgba(255,255,255,.04)}
+.card.sel{border-color:var(--pink);background:rgba(255,62,138,.1)}
+.blip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none;border:2px solid #fff}
+.card b{font-size:14px;display:block}.card small{color:var(--mut);font-size:12px}
+.tag{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;margin-right:4px}
+.ok{background:rgba(37,224,200,.18);color:var(--teal)}.no{background:rgba(255,154,60,.15);color:var(--orange)}
+.warn{background:rgba(255,62,138,.2);color:#ff8ab6}.gps{background:rgba(155,92,255,.2);color:#c9aaff}
+.foot{padding:10px 16px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);line-height:1.45}
+main{position:relative;min-height:0;overflow:hidden}
+#c2d,#c3d{position:absolute;inset:0;width:100%;height:100%}
+#c2d{cursor:grab}#c2d:active{cursor:grabbing}
+#ficha{position:absolute;top:16px;right:16px;width:340px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);
+  border:1px solid var(--line);border-top:3px solid var(--pink);border-radius:12px;backdrop-filter:blur(8px);transform:translateX(390px);transition:transform .3s}
+#ficha.open{transform:none}
+.hero{height:110px;display:grid;place-items:center;font-size:52px;position:relative}
+.hero .x{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.4);border:0;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px}
+.fb{padding:14px 16px}
+.fb h2{font-size:30px;letter-spacing:1px;line-height:1}
+.fb .cat{color:var(--mut);font-size:12px;margin:4px 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:#141826;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat span{font-size:11px;color:var(--mut);display:block}.stat b{font-size:15px}
+.fb p{font-size:13px;line-height:1.5;color:#cfd3e0;margin-bottom:10px}
+.fb .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--orange);margin-bottom:4px}
+.svc{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.svc span{font-size:11.5px;background:#141826;border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+.alert{background:rgba(255,62,138,.12);border:1px solid rgba(255,62,138,.45);border-radius:8px;padding:9px 10px;font-size:12.5px;color:#ffc2da;margin-bottom:10px}
+.utm{font-size:11px;color:var(--mut);margin-bottom:10px;font-family:ui-monospace,monospace}
+.btn{width:100%;padding:10px;border-radius:8px;border:0;font-weight:700;cursor:pointer;font-size:13px;background:var(--violet);color:#fff;box-shadow:0 0 16px rgba(155,92,255,.5)}
+.btn:disabled{background:#2a2f40;box-shadow:none;color:var(--mut);cursor:default}
+#legend{position:absolute;left:16px;bottom:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px}
+#legend div{display:flex;align-items:center;gap:8px;margin:3px 0;color:var(--mut)}
+#legend i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;border:1.5px solid #fff}
+#legend .ln{width:18px;height:4px;border-radius:2px}
+#zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:20px;cursor:pointer}
+#hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:12px;color:var(--mut);background:var(--panel);padding:6px 12px;border-radius:20px;border:1px solid var(--line);pointer-events:none}
+#scale{position:absolute;left:16px;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11px;color:var(--mut)}
+#scale div{height:4px;background:#fff;margin-top:4px;border-radius:2px}
+.lbl3d{font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;font-size:16px;letter-spacing:1px;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}
+.lbl3d.town{font-family:Inter,sans-serif;font-size:11px;color:#e9e4d0;letter-spacing:0;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo bb">PUEBLO NUEVO</div>
+    <div class="sub">Guía turística interactiva<br>Leoncio Prado · Huánuco</div>
+    <div class="toggle"><button id="t2" class="on bb">MAPA 2D</button><button id="t3" class="bb">MAPA 3D</button></div>
+    <button class="exp" id="csv">⬇ Datos CSV</button>
+  </header>
+  <aside>
+    <div class="sec">
+      <div class="h bb">Filtrar</div>
+      <div class="chips" id="chips"></div>
+      <div class="chips" style="margin-top:8px"><button class="chip on" id="svcT">🛎️ Servicios</button><button class="chip on" id="trkT">〰 Recorridos GPS</button></div>
+    </div>
+    <div id="list"></div>
+    <div class="foot">Ubicaciones, altitudes y recorridos tomados del levantamiento GPS (UTM WGS84 zona 18S). El relieve está interpolado a partir de esos puntos.</div>
+  </aside>
+  <main>
+    <canvas id="c2d"></canvas>
+    <div id="c3d" style="display:none"></div>
+    <div id="hint">Arrastra para moverte · rueda para zoom · acércate para ver los servicios</div>
+    <div id="scale"><span id="scT">1 km</span><div id="scB"></div></div>
+    <div id="legend"></div>
+    <div id="zoom"><button id="zin">+</button><button id="zout">−</button><button id="zre" title="Ver todo">⌖</button></div>
+    <div id="ficha"></div>
+  </main>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+let THREE,OrbitControls,CSS2DRenderer,CSS2DObject;
+async function load3d(){if(THREE)return true;try{THREE=await import('three');
+  ({OrbitControls}=await import('three/addons/controls/OrbitControls.js'));
+  ({CSS2DRenderer,CSS2DObject}=await import('three/addons/renderers/CSS2DRenderer.js'));return true}
+  catch(e){hint.textContent='No se pudo cargar el 3D: se necesita conexión a internet.';return false}}
+
+/* ============ PUNTOS GPS (pueblo_nuevo_medidas.xlsx) — "hoja|punto": [Este, Norte, Cota] ============ */
+const PT = {"pueblo nuevo|COLEGIO-PN": [383399, 8996258, 820], "pueblo nuevo|MUNICIPALIDAD PN": [383432, 8996279, 799], "pueblo nuevo|P.CONTROL1": [383424, 8996265, 800], "pueblo nuevo|P.CONTROL2": [384432, 8996051, 805], "pueblo nuevo|P.CONTROL3": [384462, 8996017, 805], "pueblo nuevo|P.CONTROL4": [384502, 8995974, 805], "pueblo nuevo|P.CONTROL5": [384511, 8995963, 805], "pueblo nuevo|P.CONTROL6": [384630, 8995829, 805], "pueblo nuevo|P.CONTROL7": [385606, 8995662, 810], "pueblo nuevo|P.CONTROL8": [386386, 8995587, 818], "pueblo nuevo|P.CONTROL9": [387443, 8995302, 839], "pueblo nuevo|P.CONTROL10": [387705, 8995352, 857], "pueblo nuevo|C.P.ESPERANZA": [387727, 8995352, 857], "pueblo nuevo|P.CONTROL11": [388095, 8995434, 867], "pueblo nuevo|P.CONTROL12": [388779, 8995140, 887], "pueblo nuevo|P.CONTROL13": [388868, 8995300, 897], "pueblo nuevo|P.CONTROL14": [393404, 8996087, 976], "pueblo nuevo|I.E. SJP": [393423, 8996062, 970], "pueblo nuevo|ENTRADA-CATARATA": [393372, 8996142, 978], "pueblo nuevo|CATARATA-CACHIYACU": [393348, 8996189, 945], "pueblo nuevo|P.CONTROL15": [392654, 8995600, 930], "pueblo nuevo|P.CONTROL15#2": [392375, 8995357, 910], "pueblo nuevo|CASERIO.WIRACOCHA": [391781, 8995216, 885], "pueblo nuevo|P.CONTROL16": [390487, 8995850, 869], "pueblo nuevo|P.UNAS": [385025, 8992050, 832], "pueblo nuevo|COMISARIA": [386514, 8990350, 837], "pueblo nuevo|P.CONTROL17": [392738, 8972429, 945], "pueblo nuevo|P.CONTROL18": [392724, 8972435, 944], "pueblo nuevo|P.CONTROL19": [387419, 8990079, 839], "pueblo nuevo|BOSQUE-RENACO": [387419, 8990078, 837], "laguna m|recep4": [390985, 8989277, 882], "laguna m|Z.Canopy": [390985, 8989278, 882], "laguna m|Piscigranja": [390965, 8989289, 882], "laguna m|P.C.1": [390932, 8989275, 876], "laguna m|T.Basura": [390649, 8989208, 875], "laguna m|La Jungla": [390583, 8989201, 875], "laguna m|Artesania": [390586, 8989205, 875], "laguna m|esc. IG": [390570, 8989202, 875], "laguna m|P.C.2": [390557, 8989184, 876], "laguna m|P.C.3": [390605, 8989177, 875], "laguna m|P.C.4": [391034, 8989249, 892], "laguna m|P.C.5": [391047, 8989218, 892], "laguna m|Z.Cuatrimotos": [390963, 8989902, 885], "laguna m|recep. Asevilla": [390766, 8989065, 882], "laguna m|Z.niños": [390766, 8989065, 882], "laguna m|Z.Nado": [390765, 8989074, 882], "laguna m|recep.3": [390742, 8989068, 882], "laguna m|baño.2": [390725, 8988735, 896], "laguna m|Rest.2": [390725, 8988741, 896], "laguna m|P.C.6": [390705, 8988773, 891], "laguna m|Muelle": [390684, 8988805, 888], "laguna m|Rest.3": [390666, 8988749, 893], "laguna m|Entr. Pucashungo": [390659, 8988751, 892], "laguna m|P.C.7": [390655, 8988620, 871], "laguna m|Entr.pueblo2": [390695, 8988466, 840], "laguna m|P.C.8": [390697, 8988462, 840], "laguna m|P.C.9": [390225, 8988201, 837], "laguna m|Entr.1": [390225, 8988501, 837], "laguna m|P.C.10": [390226, 8988502, 837], "laguna m|Entr.L.Mistica": [389391, 8988596, 835], "laguna m|P.C.11": [389393, 8988596, 835], "laguna m|P.C.12": [389490, 8988977, 835], "laguna m|P.C.13": [389676, 8989225, 870], "laguna m|P.C.14": [389633, 8989412, 889], "laguna m|P.C.15": [389739, 8989400, 906], "laguna m|recep. Mistica": [390041, 8989736, 905], "laguna m|Baño.M.": [390043, 8989742, 906], "laguna m|P.1. LM": [390126, 8989820, 896], "laguna m|P.2.L.M": [390137, 8989820, 900], "laguna m|P.3.L.M": [390153, 8989801, 900], "laguna m|P.C.16": [390134, 8989824, 901], "laguna m|Entr.3": [390852, 8988434, 860], "laguna m|Entr.4": [391505, 8988361, 871], "cueva|letrero": [392976, 8973244, 942], "cueva|Z.Canopy": [390008, 8991588, 938]};
+const pn=k=>PT['pueblo nuevo|'+k], lg=k=>PT['laguna m|'+k];
+
+/* ============ RECURSOS (sistema_de_registro_pueblo_nuevo_corregido.xlsx) ============ */
+const CATS={laguna:{n:'Lagunas',ico:'💧',col:'#25b8ff'},catarata:{n:'Cataratas',ico:'🌊',col:'#25e0c8'},
+  bosque:{n:'Bosques',ico:'🌳',col:'#4fd35b'},cueva:{n:'Cuevas',ico:'🦇',col:'#9b5cff'}};
+const avg=(...a)=>[0,1,2].map(i=>Math.round(a.reduce((s,p)=>s+p[i],0)/a.length));
+const PLACES=[
+ {id:1,name:'Laguna de los Milagros',cat:'laguna',p:[390720,8988940,882],est:true,cost:5,time:40,minc:true,
+  desc:'Laguna con isla al centro y paseos en bote; llega a unos 8 m de profundidad. Comparte humedal con la Laguna Mística.',
+  how:'Desde Tingo María en auto o colectivo hasta la entrada (aprox. S/ 8). El recorrido GPS va desde la Entrada 4 hasta el muelle.',
+  trail:['Entr.4','Entr.3','Entr.pueblo2','P.C.7','Rest.3','Muelle'].map(k=>'laguna m|'+k)},
+ {id:4,name:'Laguna Mística',cat:'laguna',p:avg(lg('P.1. LM'),lg('P.2.L.M'),lg('P.3.L.M')),cost:5,time:45,minc:false,
+  desc:'Segunda laguna del humedal de Los Milagros. En el levantamiento tiene recepción y baño propios.',
+  how:'Por las entradas de Los Milagros hasta la Entrada Laguna Mística y luego por el sendero que sube hasta la recepción.',
+  alert:'Vecinos reportaron que la laguna se secó y hay un informe preliminar de riesgo por inundación lacustre. Verificar su estado actual.',
+  trail:['Entr.4','Entr.3','Entr.pueblo2','Entr.1','Entr.L.Mistica','P.C.12','P.C.13','P.C.14','P.C.15','recep. Mistica','P.C.16','P.1. LM'].map(k=>'laguna m|'+k)},
+ {id:5,name:'Cueva del Dios Eros',cat:'cueva',p:PT['cueva|Z.Canopy'],cost:3,time:60,minc:false,
+  desc:'Cueva natural de unos 600 m de recorrido. En la zona hay un canopy registrado en el levantamiento.',
+  how:'Aprox. 1 hora desde Tingo María. El letrero de acceso está en la zona de Tingo María (fuera de este mapa).',trail:null},
+ {id:3,name:'Bosque Renaco',cat:'bosque',p:pn('BOSQUE-RENACO'),cost:0,time:30,minc:false,
+  desc:'Bosque de ingreso libre, el atractivo del distrito más cercano a Tingo María.',
+  how:'Aprox. 30 minutos desde Tingo María. El recorrido GPS va desde la comisaría hasta el bosque.',
+  trail:['COMISARIA','P.CONTROL19','BOSQUE-RENACO'].map(k=>'pueblo nuevo|'+k)},
+ {id:2,name:'Catarata Cachiyacu',cat:'catarata',p:pn('CATARATA-CACHIYACU'),cost:0,time:120,minc:false,
+  desc:'Catarata de ingreso libre en el extremo este del distrito, pasando por el C.P. Esperanza y Wiracocha.',
+  how:'Recorrido GPS completo desde la Municipalidad de Pueblo Nuevo: Esperanza → Wiracocha → I.E. SJP → entrada a la catarata.',
+  trail:['MUNICIPALIDAD PN','P.CONTROL1','P.CONTROL2','P.CONTROL3','P.CONTROL4','P.CONTROL5','P.CONTROL6','P.CONTROL7','P.CONTROL8','P.CONTROL9','P.CONTROL10','C.P.ESPERANZA','P.CONTROL11','P.CONTROL12','P.CONTROL13','P.CONTROL16','CASERIO.WIRACOCHA','P.CONTROL15#2','P.CONTROL15','P.CONTROL14','I.E. SJP','ENTRADA-CATARATA','CATARATA-CACHIYACU'].map(k=>'pueblo nuevo|'+k)},
+];
+const S=(k,n,ico,of)=>({k,n,ico,of});
+const SERVICES=[
+ ...[['recep4','Recepción 4','🎫'],['Z.Canopy','Canopy','🪢'],['Piscigranja','Piscigranja','🐟'],['La Jungla','La Jungla','🌴'],['Artesania','Artesanía','🛍️'],
+   ['esc. IG','Esc. IG','📍'],['recep. Asevilla','Recepción Asevilla','🎫'],['Z.niños','Zona de niños','🧒'],['Z.Nado','Zona de nado','🏊'],['recep.3','Recepción 3','🎫'],
+   ['baño.2','Baño 2','🚻'],['Rest.2','Restaurante 2','🍽️'],['Muelle','Muelle','⚓'],['Rest.3','Restaurante 3','🍽️'],['Entr. Pucashungo','Entrada Pukka Shungo','🚪'],
+   ['Z.Cuatrimotos','Zona de cuatrimotos','🏍️'],['T.Basura','Tacho de basura','🗑️'],['Entr.4','Entrada 4','🚪'],['Entr.3','Entrada 3','🚪'],['Entr.pueblo2','Entrada desde el pueblo','🚪'],['Entr.1','Entrada 1','🚪']]
+   .map(([k,n,i])=>S('laguna m|'+k,n,i,1)),
+ S('laguna m|Entr.L.Mistica','Entrada Laguna Mística','🚪',4),S('laguna m|recep. Mistica','Recepción Mística','🎫',4),S('laguna m|Baño.M.','Baño Mística','🚻',4),
+ S('cueva|Z.Canopy','Canopy','🪢',5),S('pueblo nuevo|ENTRADA-CATARATA','Entrada a la catarata','🚪',2),
+];
+const TOWNS=[['MUNICIPALIDAD PN','Pueblo Nuevo',1],['C.P.ESPERANZA','C.P. Esperanza'],['CASERIO.WIRACOCHA','Wiracocha'],['I.E. SJP','I.E. SJP'],
+  ['COMISARIA','Comisaría'],['P.UNAS','P. UNAS'],['COLEGIO-PN','Colegio']].map(([k,n,c])=>({p:pn(k),n,cap:!!c,small:k==='COLEGIO-PN'}));
+
+/* ============ Marco del mapa en UTM (metros) ============ */
+const E0=382800,W=11400,N1=8998000;           // cuadrado de 11.4 km
+const uv=p=>[(p[0]-E0)/W,(N1-p[1])/W];
+const inside=p=>{const [u,v]=uv(p);return u>=0&&u<=1&&v>=0&&v<=1};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const trailLen=t=>{let s=0;for(let i=1;i<t.length;i++)s+=dist(PT[t[i-1]],PT[t[i]]);return s};
+const TRAILS=PLACES.filter(p=>p.trail).map(p=>({id:p.id,pts:p.trail.map(k=>PT[k])}));
+
+/* ============ Relieve: interpolación IDW de las cotas + ruido ============ */
+function hash(x,y){let h=x*374761393+y*668265263;h=(h^(h>>13))*1274126177;return ((h^(h>>16))>>>0)/4294967295}
+function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,s=t=>t*t*(3-2*t),u=s(xf),v=s(yf);
+  const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y){let s=0,a=.5,f=1;for(let i=0;i<5;i++){s+=a*vnoise(x*f,y*f);f*=2;a*=.5}return s}
+const ZPTS=Object.values(PT).filter(inside).map(p=>{const [u,v]=uv(p);return [u,v,(p[2]-780)/220]});
+const LAKES=[{c:uv(PLACES[0].p),r:130/W},{c:uv(PLACES[1].p),r:60/W}];
+const G=256,HG=new Float32Array(G*G);
+for(let j=0;j<G;j++)for(let i=0;i<G;i++){const u=i/(G-1),v=j/(G-1);let sw=0,sz=0,dmin=9;
+  for(const [a,b,z] of ZPTS){const d2=(u-a)**2+(v-b)**2+1e-6;const w=1/(d2*d2);sw+=w;sz+=w*z;dmin=Math.min(dmin,Math.sqrt(d2))}
+  let h=sz/sw;const free=Math.min(1,dmin/.06);h+=(fbm(u*7+3,v*7+9)-.45)*(.15+.55*free);
+  for(const L of LAKES){const d=Math.hypot(u-L.c[0],v-L.c[1]);if(d<L.r*1.6)h=Math.min(h,(ZPTS.length?(882-780)/220:0)-.02+Math.max(0,d-L.r)*2)}
+  HG[j*G+i]=h}
+function height(u,v){u=Math.max(0,Math.min(1,u))*(G-1);v=Math.max(0,Math.min(1,v))*(G-1);const i=Math.min(G-2,Math.floor(u)),j=Math.min(G-2,Math.floor(v)),fx=u-i,fy=v-j;
+  const a=HG[j*G+i],b=HG[j*G+i+1],c=HG[(j+1)*G+i],d=HG[(j+1)*G+i+1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+const waterAt=(u,v)=>LAKES.some(L=>Math.hypot(u-L.c[0],v-L.c[1])<L.r);
+
+/* ============ UI ============ */
+let filter='todos',selected=null,mode='2d',route=null,showSvc=true,showTrk=true;
+const chips=document.getElementById('chips');
+[['todos','Todos'],...Object.entries(CATS).map(([k,c])=>[k,c.ico+' '+c.n]),['libre','Gratis']].forEach(([k,t])=>{
+  const b=document.createElement('button');b.className='chip'+(k==='todos'?' on':'');b.textContent=t;
+  b.onclick=()=>{filter=k;[...chips.children].forEach(x=>x.classList.toggle('on',x===b));renderList();draw2d();upd3d()};chips.appendChild(b)});
+svcT.onclick=()=>{showSvc=!showSvc;svcT.classList.toggle('on',showSvc);draw2d();upd3d()};
+trkT.onclick=()=>{showTrk=!showTrk;trkT.classList.toggle('on',showTrk);draw2d();upd3d()};
+const visible=p=>filter==='todos'||(filter==='libre'?p.cost===0:p.cat===filter);
+const money=n=>'S/ '+n.toFixed(2);
+const km=m=>m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';
+function renderList(){const L=document.getElementById('list');L.innerHTML='';
+  PLACES.filter(visible).forEach(p=>{const c=CATS[p.cat],d=document.createElement('div');d.className='card'+(selected===p?' sel':'');
+    d.innerHTML=`<div class="blip" style="background:${c.col}">${c.ico}</div><div><b>${p.name}</b>
+      <small>${p.cost?money(p.cost):'Libre'} · ${p.time} min desde Tingo María</small><br>
+      <span class="tag ${p.minc?'ok':'no'}">${p.minc?'Inventariado':'No inventariado'}</span>${p.trail?'<span class="tag gps">GPS '+km(trailLen(p.trail))+'</span>':''}${p.alert?'<span class="tag warn">⚠ Alerta</span>':''}</div>`;
+    d.onclick=()=>select(p,true);L.appendChild(d)})}
+legend.innerHTML='<div style="color:#fff;font-weight:600;margin-bottom:4px">Leyenda</div>'+Object.values(CATS).map(c=>`<div><i style="background:${c.col}">${c.ico}</i>${c.n}</div>`).join('')+
+  `<div><i style="background:#1c2133;font-size:9px">🛎️</i>Servicios (al acercarte)</div><div><span class="ln" style="background:#f2c14e"></span>Recorrido GPS</div><div><span class="ln" style="background:var(--violet)"></span>Ruta marcada</div>`;
+function select(p,focus){selected=p;route=null;renderList();openFicha(p);
+  if(focus&&mode==='2d'){const [u,v]=uv(p.p);animateTo(u,v,Math.max(cam.z,p.cat==='laguna'?4:2.2))}
+  if(focus&&mode==='3d')focus3d(p);draw2d();upd3d()}
+function openFicha(p){const c=CATS[p.cat],f=ficha,svc=SERVICES.filter(s=>s.of===p.id&&PT[s.k]);
+  f.innerHTML=`<div class="hero" style="background:radial-gradient(circle at 30% 30%,${c.col}aa,#1a1030 75%)">${c.ico}<button class="x" id="fx">✕</button></div>
+  <div class="fb"><h2 class="bb">${p.name}</h2><div class="cat">${c.n} · Pueblo Nuevo${p.est?' · centro estimado':''}</div>
+  ${p.alert?`<div class="alert">⚠ ${p.alert}</div>`:''}
+  <div class="stats"><div class="stat"><span>Entrada</span><b>${p.cost?money(p.cost):'Libre'}</b></div>
+  <div class="stat"><span>Desde Tingo María</span><b>${p.time>=60?(p.time/60)+' h':p.time+' min'}</b></div>
+  <div class="stat"><span>MINCETUR</span><b style="font-size:13px">${p.minc?'Inventariado':'No inventariado'}</b></div>
+  <div class="stat"><span>Altitud</span><b>${p.p[2]} m s. n. m.</b></div></div>
+  <div class="lbl">Qué es</div><p>${p.desc}</p><div class="lbl">Cómo llegar</div><p>${p.how}</p>
+  ${svc.length?`<div class="lbl">Servicios registrados con GPS</div><div class="svc">${svc.map(s=>`<span>${s.ico} ${s.n}</span>`).join('')}</div>`:''}
+  <div class="utm">UTM 18S: ${p.p[0]} E / ${p.p[1]} N</div>
+  <button class="btn" id="fr" ${p.trail?'':'disabled'}>${p.trail?'➤ Marcar ruta ('+km(trailLen(p.trail))+')':'Sin recorrido GPS dentro del distrito'}</button></div>`;
+  f.classList.add('open');
+  fx.onclick=()=>{f.classList.remove('open');selected=null;route=null;renderList();draw2d();upd3d()};
+  if(p.trail)fr.onclick=()=>{route=p;const t=p.trail.map(k=>uv(PT[k]));const us=t.map(a=>a[0]),vs=t.map(a=>a[1]);
+    if(mode==='2d'){const span=Math.max(Math.max(...us)-Math.min(...us),Math.max(...vs)-Math.min(...vs));
+      animateTo((Math.max(...us)+Math.min(...us))/2,(Math.max(...vs)+Math.min(...vs))/2,Math.min(8,.75/Math.max(span,.05)))}
+    draw2d();upd3d()}}
+csv.onclick=()=>{const rows=[['codigo','nombre','categoria','costo_soles','tiempo_min','mincetur','este_utm18s','norte_utm18s','altitud_m','recorrido_gps_m'],
+  ...PLACES.map(p=>[p.id,p.name,CATS[p.cat].n,p.cost,p.time,p.minc?'Inventariado':'No inventariado',p.p[0],p.p[1],p.p[2],p.trail?Math.round(trailLen(p.trail)):''])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(x=>`"${x}"`).join(',')).join('\n')],{type:'text/csv'}));a.download='recursos_pueblo_nuevo.csv';a.click()};
+
+/* ============ MAPA 2D ============ */
+const cv=document.getElementById('c2d'),ctx=cv.getContext('2d');
+const MAP=1600,base=document.createElement('canvas');base.width=base.height=MAP;
+(function(){const b=base.getContext('2d'),img=b.createImageData(MAP,MAP),St=2;
+  for(let y=0;y<MAP;y+=St)for(let x=0;x<MAP;x+=St){const u=x/MAP,v=y/MAP,h=height(u,v);
+    const hx=height(u+.003,v)-h,hy=height(u,v+.003)-h;let sh=1-(hx*45+hy*30),r,g,bb;
+    if(waterAt(u,v)){r=30;g=120;bb=205;sh=1}else{const t=Math.max(0,Math.min(1,h/.9));r=22+t*46;g=60+t*34;bb=38+t*22;
+      if(Math.abs(((h*30)%1)-.5)<.035){r+=16;g+=20;bb+=12}}
+    r*=sh;g*=sh;bb*=sh;for(let dy=0;dy<St;dy++)for(let dx=0;dx<St;dx++){const i=((y+dy)*MAP+x+dx)*4;img.data[i]=r;img.data[i+1]=g;img.data[i+2]=bb;img.data[i+3]=255}}
+  b.putImageData(img,0,0);b.filter='blur(1px)';b.drawImage(base,0,0);b.filter='none';
+})();
+let cam={x:.5,y:.5,z:1};
+function fit(){const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
+const scale=()=>Math.min(cv.width,cv.height)*cam.z;
+const w2s=(u,v)=>[cv.width/2+(u-cam.x)*scale(),cv.height/2+(v-cam.y)*scale()];
+const s2w=(X,Y)=>[cam.x+(X-cv.width/2)/scale(),cam.y+(Y-cv.height/2)/scale()];
+let tick=0;
+function polyline(pts,w,col,glow,dash){const k=devicePixelRatio;ctx.save();ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle=col;ctx.lineWidth=w*k;
+  if(glow){ctx.shadowColor=col;ctx.shadowBlur=glow*k}if(dash){ctx.setLineDash(dash.map(d=>d*k));ctx.lineDashOffset=-tick}
+  ctx.beginPath();pts.forEach((p,i)=>{const [X,Y]=w2s(...uv(p));i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();ctx.restore()}
+function draw2d(){if(mode!=='2d')return;const k=devicePixelRatio;ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#08130d';ctx.fillRect(0,0,cv.width,cv.height);const [x0,y0]=w2s(0,0),s=scale();ctx.drawImage(base,x0,y0,s,s);
+  const g=ctx.createRadialGradient(cv.width/2,cv.height/2,cv.height*.35,cv.width/2,cv.height/2,cv.width*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(12,5,28,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  LAKES.forEach(L=>{const [X,Y]=w2s(...L.c),r=Math.max(3*k,L.r*s);ctx.fillStyle='#1f7fd6';ctx.strokeStyle='rgba(160,220,255,.9)';ctx.lineWidth=2*k;ctx.shadowColor='#3aa0ff';ctx.shadowBlur=10*k;ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill();ctx.shadowBlur=0;ctx.stroke()});
+  if(showTrk)TRAILS.forEach(t=>{polyline(t.pts,5,'rgba(0,0,0,.6)');polyline(t.pts,2.6,'#f2c14e',4)});
+  if(showTrk&&cam.z>2.5)Object.entries(PT).filter(([n])=>/CONTROL|P\.C\./.test(n)).forEach(([,p])=>{const [X,Y]=w2s(...uv(p));ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(X,Y,2.2*k,0,7);ctx.fill()});
+  if(route){polyline(route.trail.map(n=>PT[n]),7,'#9b5cff',16);polyline(route.trail.map(n=>PT[n]),3,'#e6d8ff',0,[10,10])}
+  {const [X,Y]=w2s(.62,1.0);ctx.fillStyle='rgba(255,255,255,.85)';ctx.font=`700 ${12*k}px Inter`;ctx.textAlign='center';ctx.fillText('▼ A Tingo María',X,Y-8*k)}
+  TOWNS.forEach(t=>{if(t.small&&cam.z<3)return;const [X,Y]=w2s(...uv(t.p));ctx.fillStyle=t.cap?'#fff':'#e9e4d0';ctx.beginPath();ctx.arc(X,Y,(t.cap?5:3.2)*k,0,7);ctx.fill();
+    ctx.font=`${t.cap?700:500} ${(t.cap?13:11)*k}px Inter`;ctx.textAlign='left';ctx.shadowColor='#000';ctx.shadowBlur=4*k;ctx.fillText(t.n,X+7*k,Y+4*k);ctx.shadowBlur=0});
+  if(showSvc&&cam.z>=3.5)SERVICES.forEach(sv=>{const p=PT[sv.k];if(!p)return;const [X,Y]=w2s(...uv(p));const R=9*k;
+    ctx.fillStyle='rgba(20,24,38,.92)';ctx.strokeStyle='#ffd23f';ctx.lineWidth=1.5*k;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();ctx.stroke();
+    ctx.font=`${R*1.1}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sv.ico,X,Y+.5*k);ctx.textBaseline='alphabetic';
+    if(cam.z>=9){ctx.font=`600 ${10.5*k}px Inter`;ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=4*k;ctx.fillText(sv.n,X,Y+R+12*k);ctx.shadowBlur=0}});
+  PLACES.forEach(p=>{const [X,Y]=w2s(...uv(p.p)),c=CATS[p.cat],on=visible(p),sel=selected===p,R=(sel?19:15)*k;ctx.globalAlpha=on?1:.18;
+    if(sel){ctx.strokeStyle=c.col;ctx.lineWidth=2*k;ctx.globalAlpha=.6+.4*Math.sin(tick/8);ctx.beginPath();ctx.arc(X,Y,R+8*k+3*k*Math.sin(tick/8),0,7);ctx.stroke();ctx.globalAlpha=1}
+    ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=8*k;ctx.fillStyle=c.col;ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=2.5*k;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.font=`${R*1.05}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.ico,X,Y+k);ctx.textBaseline='alphabetic';
+    if(on){const below=p.id===1;ctx.font=`${16*k}px "Bebas Neue",Impact,"Arial Narrow",sans-serif`;ctx.fillStyle=sel?'#ffd23f':'#fff';ctx.shadowColor='#000';ctx.shadowBlur=5*k;
+      ctx.fillText(p.name.toUpperCase(),X,below?Y+R+19*k:Y-R-8*k);ctx.shadowBlur=0}ctx.globalAlpha=1});
+  {const X=cv.width-40*k,Y=40*k;ctx.fillStyle='rgba(14,16,26,.85)';ctx.beginPath();ctx.arc(X,Y,22*k,0,7);ctx.fill();ctx.fillStyle='#ff3e8a';ctx.font=`700 ${14*k}px Inter`;ctx.textAlign='center';ctx.fillText('N',X,Y-4*k);ctx.fillStyle='#fff';ctx.fillText('▲',X,Y+12*k)}
+  // escala
+  const mpp=W/scale()*k;const opts=[50,100,200,500,1000,2000];const m=opts.find(o=>o/mpp>70)||2000;scT.textContent=km(m);scB.style.width=(m/mpp)+'px'}
+function hit2d(X,Y){const k=devicePixelRatio;return PLACES.filter(visible).find(p=>{const [a,b]=w2s(...uv(p.p));return Math.hypot(a-X,b-Y)<20*k})}
+let drag=null,moved=false;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const k=devicePixelRatio;if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
+  cam.x=drag.cx-dx*k/scale();cam.y=drag.cy-dy*k/scale();clamp();draw2d()}else{const r=cv.getBoundingClientRect();cv.style.cursor=hit2d((e.clientX-r.left)*k,(e.clientY-r.top)*k)?'pointer':'grab'}});
+cv.addEventListener('pointerup',e=>{const k=devicePixelRatio;if(!moved){const r=cv.getBoundingClientRect();const p=hit2d((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(p)select(p,false)}drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();const k=devicePixelRatio,r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*k,Y=(e.clientY-r.top)*k;
+  const [u,v]=s2w(X,Y);cam.z=Math.max(.8,Math.min(14,cam.z*(e.deltaY<0?1.15:1/1.15)));const [u2,v2]=s2w(X,Y);cam.x+=u-u2;cam.y+=v-v2;clamp();draw2d()},{passive:false});
+const clamp=()=>{cam.x=Math.max(0,Math.min(1,cam.x));cam.y=Math.max(0,Math.min(1,cam.y))};
+function animateTo(u,v,z){const s={...cam},t0=performance.now();const step=t=>{const a=Math.min(1,(t-t0)/650),e=1-Math.pow(1-a,3);
+  cam.x=s.x+(u-s.x)*e;cam.y=s.y+(v-s.y)*e;cam.z=s.z+(z-s.z)*e;draw2d();if(a<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+zin.onclick=()=>mode==='2d'?animateTo(cam.x,cam.y,Math.min(14,cam.z*1.5)):dolly(.65);
+zout.onclick=()=>mode==='2d'?animateTo(cam.x,cam.y,Math.max(.8,cam.z/1.5)):dolly(1.5);
+zre.onclick=()=>mode==='2d'?animateTo(.5,.5,1):reset3d();
+(function loop(){tick++;if(mode==='2d'&&(selected||route))draw2d();requestAnimationFrame(loop)})();
+
+/* ============ MAPA 3D ============ */
+const box=document.getElementById('c3d');let renderer,labelR,scene,camera,controls,pins=[],svcObjs=[],trkObjs=[],routeLine=null,flyT=null;
+const SIZE=200,HMUL=34;
+const to3=(u,v,lift=0)=>new THREE.Vector3((u-.5)*SIZE,height(u,v)*HMUL+lift,(v-.5)*SIZE);
+function line3(pts,col,lift,dashed){const P=pts.map(p=>to3(...uv(p),lift));const c=new THREE.CatmullRomCurve3(P,false,'catmullrom',.05);
+  const g=new THREE.BufferGeometry().setFromPoints(c.getPoints(Math.max(40,pts.length*25)));
+  const m=dashed?new THREE.LineDashedMaterial({color:col,dashSize:1.6,gapSize:.9,depthTest:false}):new THREE.LineBasicMaterial({color:col,depthTest:false,transparent:true,opacity:.95});
+  const l=new THREE.Line(g,m);if(dashed)l.computeLineDistances();l.renderOrder=3;return l}
+function blipTex(col,ico,ring){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.arc(64,64,54,0,7);x.fill();
+  x.lineWidth=10;x.strokeStyle=ring;x.stroke();x.font='60px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ico,64,68);return new THREE.CanvasTexture(c)}
+function init3d(){
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(devicePixelRatio);box.appendChild(renderer.domElement);
+  labelR=new CSS2DRenderer();labelR.domElement.style.cssText='position:absolute;inset:0;pointer-events:none';box.appendChild(labelR.domElement);
+  scene=new THREE.Scene();const sky=document.createElement('canvas');sky.width=2;sky.height=256;const sg=sky.getContext('2d'),gr=sg.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#1a0f3a');gr.addColorStop(.45,'#7a1f5c');gr.addColorStop(.7,'#ff6a3d');gr.addColorStop(1,'#ffc26b');sg.fillStyle=gr;sg.fillRect(0,0,2,256);
+  scene.background=new THREE.CanvasTexture(sky);scene.fog=new THREE.Fog(0xb5436a,180,420);
+  camera=new THREE.PerspectiveCamera(50,1,.3,1000);camera.position.set(60,130,170);
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=1.35;controls.minDistance=6;controls.maxDistance=320;
+  scene.add(new THREE.HemisphereLight(0xcfe6ff,0x1d3320,1.0));const sun=new THREE.DirectionalLight(0xffc89a,1.3);sun.position.set(-120,90,60);scene.add(sun);
+  const N=240,geo=new THREE.PlaneGeometry(SIZE,SIZE,N,N);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position,cols=[];
+  for(let i=0;i<pos.count;i++){const u=pos.getX(i)/SIZE+.5,v=pos.getZ(i)/SIZE+.5,h=height(u,v);pos.setY(i,h*HMUL);
+    const t=Math.max(0,Math.min(1,h/.9)),c=new THREE.Color().setRGB(.05+t*.12,.22+t*.13,.07+t*.05);if(Math.abs(((h*30)%1)-.5)<.035)c.offsetHSL(0,0,.05);cols.push(c.r,c.g,c.b)}
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true})));
+  LAKES.forEach(L=>{const p=to3(L.c[0],L.c[1]);const w=new THREE.Mesh(new THREE.CircleGeometry(L.r*SIZE,40),new THREE.MeshStandardMaterial({color:0x2a9ad8,emissive:0x0a4070,emissiveIntensity:.5}));
+    w.rotation.x=-Math.PI/2;w.position.set(p.x,(882-780)/220*HMUL-.2,p.z);scene.add(w)});
+  const trees=new THREE.InstancedMesh(new THREE.ConeGeometry(.9,3,5),new THREE.MeshStandardMaterial({color:0x2f7a35,flatShading:true}),1800);const m=new THREE.Matrix4();let n=0;
+  for(let i=0;i<9000&&n<1800;i++){const u=hash(i,7),v=hash(i,13);if(waterAt(u*1.0,v)||LAKES.some(L=>Math.hypot(u-L.c[0],v-L.c[1])<L.r*1.4)||fbm(u*9,v*9)<.5)continue;
+    const p=to3(u,v),s=.6+hash(i,3)*.8;m.compose(new THREE.Vector3(p.x,p.y+1.3*s,p.z),new THREE.Quaternion(),new THREE.Vector3(s,s,s));trees.setMatrixAt(n++,m)}trees.count=n;scene.add(trees);
+  TRAILS.forEach(t=>{const l=line3(t.pts,0xf2c14e,.5,false);scene.add(l);trkObjs.push(l)});
+  TOWNS.filter(t=>!t.small).forEach(t=>{const d=document.createElement('div');d.className='lbl3d town';d.textContent='● '+t.n;const o=new CSS2DObject(d);o.position.copy(to3(...uv(t.p),1));scene.add(o)});
+  SERVICES.forEach(sv=>{const p=PT[sv.k];if(!p)return;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:blipTex('#141826',sv.ico,'#ffd23f'),depthTest:false}));
+    sp.scale.set(1.4,1.4,1);sp.position.copy(to3(...uv(p),1.6));sp.renderOrder=4;scene.add(sp);svcObjs.push(sp)});
+  PLACES.forEach(p=>{const b=to3(...uv(p.p)),c=CATS[p.cat];const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:blipTex(c.col,c.ico,'#fff'),depthTest:false}));
+    spr.scale.set(6,6,1);spr.position.set(b.x,b.y+11,b.z);spr.renderOrder=5;spr.userData.place=p;
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,11,8,1,true),new THREE.MeshBasicMaterial({color:c.col,transparent:true,opacity:.55}));beam.position.set(b.x,b.y+5.5,b.z);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(1.6,2.1,40),new THREE.MeshBasicMaterial({color:c.col,transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(b.x,b.y+.4,b.z);
+    const d=document.createElement('div');d.className='lbl3d';d.textContent=p.name.toUpperCase();d.style.transform=p.id===1?'translateY(150%)':'translateY(-30px)';
+    const lab=new CSS2DObject(d);lab.position.set(b.x,b.y+(p.id===1?-1:14),b.z);
+    const g=new THREE.Group();g.add(spr,beam,ring,lab);g.userData={p,spr,ring,lab:d};scene.add(g);pins.push(g)});
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down;
+  renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+  renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const r=renderer.domElement.getBoundingClientRect();
+    mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);
+    const hit=ray.intersectObjects(pins.filter(g=>g.visible).map(g=>g.userData.spr));if(hit.length)select(hit[0].object.userData.place,false)});
+  resize3d();upd3d();const clock=new THREE.Clock();
+  (function anim(){requestAnimationFrame(anim);if(mode!=='3d')return;const t=clock.getElapsedTime();
+    pins.forEach(g=>{const s=selected===g.userData.p;g.userData.ring.scale.setScalar(1+(s?.35:.15)*Math.sin(t*3));g.userData.spr.scale.setScalar(s?8:6)});
+    if(routeLine)routeLine.material.dashOffset=-t*3;
+    if(flyT){const a=Math.min(1,(performance.now()-flyT.t0)/900),e=1-Math.pow(1-a,3);camera.position.lerpVectors(flyT.cp,flyT.cp2,e);controls.target.lerpVectors(flyT.tp,flyT.tp2,e);if(a>=1)flyT=null}
+    controls.update();renderer.render(scene,camera);labelR.render(scene,camera)})()}
+const fly=(cp2,tp2)=>flyT={t0:performance.now(),cp:camera.position.clone(),tp:controls.target.clone(),cp2,tp2};
+const reset3d=()=>fly(new THREE.Vector3(60,130,170),new THREE.Vector3(0,0,0));
+function focus3d(p){const b=to3(...uv(p.p)),d=p.cat==='laguna'?14:26;fly(new THREE.Vector3(b.x+d,b.y+d*1.1,b.z+d*1.3),b)}
+function dolly(f){if(!controls)return;const d=camera.position.clone().sub(controls.target).multiplyScalar(f);fly(controls.target.clone().add(d),controls.target.clone())}
+function upd3d(){if(!scene)return;pins.forEach(g=>{g.visible=visible(g.userData.p);g.userData.lab.style.color=selected===g.userData.p?'#ffd23f':'#fff'});
+  svcObjs.forEach(o=>o.visible=showSvc);trkObjs.forEach(o=>o.visible=showTrk);
+  if(routeLine){scene.remove(routeLine);routeLine=null}
+  if(route){routeLine=line3(route.trail.map(k=>PT[k]),0xb48aff,1.2,true);scene.add(routeLine);
+    const P=route.trail.map(k=>to3(...uv(PT[k])));const bx=new THREE.Box3().setFromPoints(P),c=bx.getCenter(new THREE.Vector3()),s=Math.max(12,bx.getSize(new THREE.Vector3()).length());
+    fly(new THREE.Vector3(c.x+s*.5,c.y+s*.7,c.z+s*.8),c)}}
+function resize3d(){if(!renderer)return;const r=box.getBoundingClientRect();renderer.setSize(r.width,r.height);labelR.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+
+/* ============ 2D / 3D ============ */
+async function setMode(m){if(m==='3d'&&!(await load3d()))return;mode=m;t2.classList.toggle('on',m==='2d');t3.classList.toggle('on',m==='3d');
+  cv.style.display=m==='2d'?'block':'none';box.style.display=m==='3d'?'block':'none';scale_.style.display=m==='2d'?'block':'none';
+  hint.textContent=m==='2d'?'Arrastra para moverte · rueda para zoom · acércate para ver los servicios':'Arrastra para girar · clic derecho para mover · rueda para zoom';
+  if(m==='3d'){if(!renderer)init3d();resize3d();if(selected)focus3d(selected)}else{fit();draw2d()}}
+const scale_=document.getElementById('scale');
+t2.onclick=()=>setMode('2d');t3.onclick=()=>setMode('3d');
+addEventListener('resize',()=>{fit();draw2d();resize3d()});
+fit();renderList();draw2d();document.fonts&&document.fonts.ready.then(draw2d);
+</script>
+</body>
+</html>
