@@ -28,5 +28,8 @@ function copiaSinSenal(): Plugin {
 export default defineConfig({
   plugins: [copiaSinSenal()],
   worker: { format: 'es' },
+  // En esta computadora, /api va al servidor propio (cd servidor && npm run inicio).
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
+  preview: { proxy: { '/api': 'http://127.0.0.1:8787' } },
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
 });

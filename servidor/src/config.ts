@@ -5,7 +5,8 @@ import { join, resolve } from 'node:path';
 const raiz = resolve(import.meta.dirname, '..', '..');
 export const SITIO = resolve(process.env.SITIO ?? join(raiz, 'web', 'dist'));
 export const BASE = resolve(process.env.BASE ?? join(raiz, 'servidor', 'datos', 'guia.db'));
-export const PUERTO = Number(process.env.PUERTO ?? 8787);
+// Render y otros alojamientos indican el puerto en PORT.
+export const PUERTO = Number(process.env.PUERTO ?? process.env.PORT ?? 8787);
 export const HOST = process.env.HOST ?? '127.0.0.1';
 /** Pon SEGURO=1 cuando la guía se sirva con HTTPS. */
 export const SEGURO = process.env.SEGURO === '1';

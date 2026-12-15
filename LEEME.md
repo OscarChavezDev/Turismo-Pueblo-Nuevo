@@ -4,7 +4,7 @@ Sitio web de los cinco recursos turísticos del distrito, con ficha y ruta de ca
 
 | Carpeta | Contenido |
 |---|---|
-| `docs/` | Requisitos y diseño |
+| `docs/` | Requisitos, diseño y despliegue (`03-despliegue.md`: demostración gratis en Vercel + Render) |
 | `web/` | La página |
 | `herramientas/` | Programas que preparan los datos y el mapa |
 | `fotos/` | Fotos por lugar y sus condiciones de uso |

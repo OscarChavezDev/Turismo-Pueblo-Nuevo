@@ -1,0 +1,26 @@
+# Servidor de la guía en Render (plan gratis, solo para demostración).
+# Ojo: el plan gratis se duerme tras 15 min sin visitas y borra el disco al reiniciar;
+# la cuenta del administrador se vuelve a crear sola con ADMIN_USUARIO y ADMIN_CLAVE.
+services:
+  - type: web
+    name: turismo-pueblo-nuevo-api
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: cd servidor && npm ci --omit=dev
+    startCommand: cd servidor && node src/principal.ts
+    healthCheckPath: /api/estado
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      - key: SEGURO
+        value: "1"
+      - key: PROXY
+        value: "1"
+      - key: ADMIN_USUARIO
+        sync: false
+      - key: ADMIN_CLAVE
+        sync: false
