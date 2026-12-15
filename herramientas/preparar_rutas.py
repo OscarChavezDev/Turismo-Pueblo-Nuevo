@@ -74,6 +74,41 @@ def main():
         }
         print(f"{slug}: {total / 1000:.1f} km por carretera + {a_pie:.0f} m a pie{' (aproximado)' if aproximado else ''}")
     (DATOS / "rutas.json").write_text(json.dumps(rutas, separators=(",", ":")), encoding="utf-8")
+    exportar_red(grafo)
+
+
+def exportar_red(grafo):
+    """Red de carreteras para calcular en el celular la ruta desde donde está el turista.
+
+    Se guardan solo los cruces y extremos (nodos), y entre ellos el trazo simplificado de cada tramo:
+    {"nodos": [lon, lat, …], "tramos": [[nodo_a, nodo_b, metros, [lon, lat, … puntos intermedios]], …]}
+    """
+    cruces = [n for n, vecinos in grafo.items() if len(vecinos) != 2]
+    indice = {n: i for i, n in enumerate(cruces)}
+    recorridos, tramos = set(), []
+    for inicio in cruces:
+        for siguiente, largo in grafo[inicio]:
+            if (inicio, siguiente) in recorridos:
+                continue
+            puntos, total, previo, actual = [inicio, siguiente], largo, inicio, siguiente
+            recorridos.add((inicio, siguiente))
+            while actual not in indice:  # nodo intermedio: tiene exactamente dos vecinos
+                (otro, largo), = [(m, l) for m, l in grafo[actual] if m != previo] or [(None, 0)]
+                if otro is None:
+                    break
+                recorridos.add((actual, otro))
+                previo, actual = actual, otro
+                puntos.append(actual)
+                total += largo
+            if actual not in indice:
+                continue
+            recorridos.add((actual, previo))  # el mismo tramo recorrido al revés
+            medio = [c for p in redondear(simplificar(puntos, 2))[1:-1] for c in p]
+            tramos.append([indice[inicio], indice[actual], round(total), medio])
+    nodos = [c for p in redondear(cruces) for c in p]
+    salida = DATOS / "red.json"
+    salida.write_text(json.dumps({"nodos": nodos, "tramos": tramos}, separators=(",", ":")), encoding="utf-8")
+    print(f"red: {len(cruces)} cruces, {len(tramos)} tramos, {salida.stat().st_size / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

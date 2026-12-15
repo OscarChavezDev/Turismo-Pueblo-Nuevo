@@ -18,6 +18,8 @@ export interface MapaGuia {
   acercar(lugar: Lugar): void;
   verRuta(): void;
   recorrer(): void;
+  /** Cambia la ruta dibujada (por ejemplo, desde la ubicación del turista) y la encuadra. */
+  cambiarRuta(via: [number, number][], pie: [number, number][], salida: string): void;
   cerrar(): void;
 }
 
@@ -50,10 +52,10 @@ async function agregarIconos(mapa: Map) {
 export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar, alVerTodo }: Opciones): Promise<MapaGuia> {
   // Las letras del mapa se dibujan con esta fuente, así que debe estar lista antes.
   await document.fonts.load('16px "Letras del mapa"');
-  const ruta = lugar && guia.rutas[lugar.slug];
-  const trazo = ruta ? [...ruta.via, ...ruta.pie.slice(1)] : [];
+  let ruta: { via: [number, number][]; pie: [number, number][] } | undefined = lugar ? guia.rutas[lugar.slug] : undefined;
+  let trazo = ruta ? [...ruta.via, ...ruta.pie.slice(1)] : [];
 
-  const limites = new LngLatBounds();
+  let limites = new LngLatBounds();
   if (ruta) trazo.forEach((p) => limites.extend(p));
   else {
     guia.lugares.forEach((l) => limites.extend([l.lon, l.lat]));
@@ -192,17 +194,20 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
 
   mapa.once('style.load', () => agregarIconos(mapa).catch(console.error));
   await new Promise<void>((listo) => mapa.once('load', () => listo()));
-  if (ruta) {
+  const salida = document.createElement('div');
+  salida.className = 'salida';
+  const marcaSalida = new Marker({ element: salida, anchor: 'bottom' });
+  function dibujarRuta(etiqueta: string) {
+    if (!ruta) return;
     const linea = (coordinates: number[][], tramo: string) =>
       ({ type: 'Feature' as const, properties: { tramo }, geometry: { type: 'LineString' as const, coordinates } });
     mapa.getSource<GeoJSONSource>('ruta')!.setData({
       type: 'FeatureCollection', features: [linea(ruta.via, 'via'), linea(ruta.pie, 'pie')],
     });
-    const salida = document.createElement('div');
-    salida.className = 'salida';
-    salida.textContent = 'Plaza de Armas';
-    new Marker({ element: salida, anchor: 'bottom' }).setLngLat(ruta.via[0]).addTo(mapa);
+    salida.textContent = etiqueta;
+    marcaSalida.setLngLat(ruta.via[0]).addTo(mapa);
   }
+  dibujarRuta('Plaza de Armas');
   agregarDetalles(mapa, 'ruta-borde').catch(console.error);
   agregarMarcadores(mapa, lugar ? [lugar] : guia.lugares, (tocado) => { acercar(tocado); alTocar?.(tocado); });
   cambiarVista(true, false);
@@ -211,6 +216,14 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
     acercar,
     verRuta: () => encuadrar(),
     recorrer,
+    cambiarRuta(via, pie, etiqueta) {
+      ruta = { via, pie };
+      trazo = [...via, ...pie.slice(1)];
+      limites = new LngLatBounds();
+      trazo.forEach((p) => limites.extend(p));
+      dibujarRuta(etiqueta);
+      encuadrar();
+    },
     cerrar() {
       detenerPaseo();
       controles.remove();

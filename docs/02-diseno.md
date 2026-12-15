@@ -189,4 +189,4 @@ Cada paso termina con algo que se puede abrir y probar.
 2. Lugares, filtros y fichas. **Hecho.**
 3. Rutas y servicios. **Hecho**, salvo la ruta desde la ubicación del turista, que pasa al paso 5.
 4. Estado, avisos y acceso del administrador. **Hecho**: servidor propio (`servidor/`), estado en tarjetas, portada, ficha y mapa, copia del estado para usar sin señal y página `/admin`.
-5. Inglés, QR, ruta desde la ubicación del turista y uso sin conexión completo. **QR hecho**: `/qr` (enlace desde `/admin`) imprime un cartel A5 por lugar; el QR abre la ficha con `?desde=qr`, para contar luego los escaneos (RF-25).
+5. Inglés, QR, ruta desde la ubicación del turista y uso sin conexión completo. **QR hecho**: `/qr` (enlace desde `/admin`) imprime un cartel A5 por lugar; el QR abre la ficha con `?desde=qr`, para contar luego los escaneos (RF-25). **Ruta desde la ubicación hecha**: botón «Desde mi ubicación» en la ficha; se calcula en el celular con `datos/red.json` (135 KB, solo se descarga al usarlo) y la ubicación no sale del equipo. A más de 3 km de toda carretera conocida, se avisa y se muestra la ruta desde la Plaza de Armas. Falta: inglés.

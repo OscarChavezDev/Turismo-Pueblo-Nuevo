@@ -77,7 +77,9 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
               <button class="boton" type="button" data-accion="recorrer">Recorrer la ruta</button>
               <button class="boton claro" type="button" data-accion="ruta">Ruta completa</button>
               <button class="boton claro" type="button" data-accion="llegada">Ver la llegada</button>
+              ${'geolocation' in navigator ? '<button class="boton claro" type="button" data-accion="desde-aqui">Desde mi ubicación</button>' : ''}
             </div>
+            <div class="ruta-aviso" role="status" hidden></div>
             <ol class="pasos">${lugar.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
             <ul class="leyenda">
               <li><span class="linea"></span>En vehículo, ${distancia(ruta.metros)}</li>
@@ -134,12 +136,48 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
     }
   }, { rootMargin: '600px' });
   vigia.observe(marco);
-  acciones.addEventListener('click', (evento) => {
-    const accion = (evento.target as HTMLElement).dataset.accion;
+  const aviso = sitio.querySelector<HTMLElement>('.ruta-aviso')!;
+  const decir = (html: string) => { aviso.hidden = !html; aviso.innerHTML = html; };
+  const volver = '<button class="enlace" type="button" data-accion="desde-plaza">Volver a la ruta desde la Plaza de Armas</button>';
+
+  /** Ruta desde donde está la persona; se calcula en el celular y la ubicación no sale de él. */
+  async function desdeAqui(boton: HTMLButtonElement) {
+    boton.disabled = true;
+    try {
+      decir('Buscando tu ubicación…');
+      const { pedirUbicacion, rutaDesde } = await import('./ubicacion');
+      const aqui = await pedirUbicacion();
+      decir('Calculando la ruta…');
+      const resultado = await rutaDesde(aqui, ruta.via.at(-1)!);
+      if (cerrada) return;
+      if (resultado.tipo === 'fuera') {
+        mapa?.cambiarRuta(ruta.via, ruta.pie, 'Plaza de Armas');
+        return decir(`Estás fuera de la zona del mapa (a ${distancia(resultado.distancia)} de la carretera más cercana). Te mostramos la ruta desde la Plaza de Armas de Tingo María.`);
+      }
+      if (resultado.tipo === 'sin-camino') {
+        return decir('No encontramos un camino por carretera desde donde estás. Sigue la ruta desde la Plaza de Armas.');
+      }
+      const via = resultado.distanciaAVia > 15 ? [aqui, ...resultado.via] : resultado.via;
+      mapa?.cambiarRuta(via, ruta.pie, 'Tú');
+      decir(`<strong>Desde tu ubicación:</strong> ${distancia(resultado.metros + resultado.distanciaAVia)} por carretera y ${distancia(ruta.metros_pie)} a pie. Los pasos escritos son desde la Plaza de Armas. ${volver}`);
+    } catch (error) {
+      decir((error as Error).message || 'No se pudo calcular la ruta. Inténtalo de nuevo.');
+    } finally {
+      boton.disabled = false;
+    }
+  }
+
+  const alPulsar = (evento: Event) => {
+    const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>('[data-accion]');
+    const accion = boton?.dataset.accion;
     if (accion === 'recorrer') mapa?.recorrer();
     if (accion === 'ruta') mapa?.verRuta();
     if (accion === 'llegada') mapa?.acercar(lugar);
-  });
+    if (accion === 'desde-aqui') desdeAqui(boton!);
+    if (accion === 'desde-plaza') { mapa?.cambiarRuta(ruta.via, ruta.pie, 'Plaza de Armas'); decir(''); }
+  };
+  acciones.addEventListener('click', alPulsar);
+  aviso.addEventListener('click', alPulsar);
 
   return {
     titulo: lugar.nombre,

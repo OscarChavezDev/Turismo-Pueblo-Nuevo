@@ -440,3 +440,7 @@ h2 { font-size: clamp(1.875rem, 4.6vw, 3rem); font-weight: 800; }
   .cartel h2 { font-size: 30pt; }
   .cartel-qr { width: 96mm; padding: 9mm; margin: -4mm 0; }
 }
+
+/* Ruta desde la ubicación */
+.ruta-aviso { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: #eef6ff; color: var(--tinta); }
+.ruta-aviso .enlace { display: block; margin-top: 6px; padding: 4px 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
