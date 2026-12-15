@@ -52,6 +52,7 @@ export function animarPortada(sitio: HTMLElement, { lugares, rutas }: Guia) {
     texto.innerHTML = `
       <p class="portada-nombre">${l.nombre}</p>
       <p class="portada-lema">${l.lema}</p>
+      <p class="portada-estado" data-estado="${l.slug}" hidden></p>
       <ul class="portada-datos">
         <li>${l.costo ? `${costo(l)} por persona` : 'Ingreso libre'}</li>
         <li>${tiempo(l.minutos)} de viaje</li>

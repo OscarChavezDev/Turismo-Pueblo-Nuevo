@@ -32,6 +32,7 @@ export const tarjeta = (l: Lugar, guia: Guia) => `
   <a class="tarjeta" href="/lugar/${l.slug}">
     ${imagenChica(l)}
     ${etiquetaTipo(l)}
+    <span class="chip-estado" data-estado="${l.slug}" hidden></span>
     <div class="tarjeta-texto">
       <h3>${l.nombre}</h3>
       <p>${l.lema}</p>

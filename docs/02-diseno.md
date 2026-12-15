@@ -95,6 +95,14 @@ La guía es primero un sitio web: se recorren los lugares y, dentro de cada uno,
 
 El mapa de la ficha enmarca el recorrido desde la Plaza de Armas. Línea continua para la carretera y punteada para el tramo a pie. El botón «Recorrer la ruta» sobrevuela el camino hasta el lugar. Para no atrapar el desplazamiento de la página en el celular, el mapa se mueve con dos dedos.
 
+### Sin mapa interactivo
+
+Si el equipo no tiene WebGL2 (celulares muy antiguos, o el 3D apagado en el navegador), no se descarga el mapa: la ficha muestra una imagen fija de la ruta (`/vistas/ruta-{lugar}.webp`) con los pasos escritos, y la página del mapa una vista general con los cinco lugares. Si el mapa falla por otro motivo, se ve la misma imagen con el detalle del error en letra chica.
+
+### Acceso municipal (`/admin`)
+
+Entrar con usuario y contraseña; «Todo sigue igual» confirma los cinco lugares; cada lugar tiene «Confirmar» y «Publicar aviso» (tipo, texto de hasta 280 caracteres y fecha de fin opcional); los avisos activos se retiran con «Retirar». Se resalta lo que vence en menos de un día.
+
 ### Mapa 3D
 
 El distrito entero con relieve, casas, árboles y los cinco lugares. Al tocar un lugar, la cámara vuela hacia él y muestra un resumen con enlace a su ficha. Se carga solo al abrirlo, para que el inicio sea liviano.
@@ -180,5 +188,5 @@ Cada paso termina con algo que se puede abrir y probar.
 1. Datos limpios y mapa base 2D/3D. **Hecho.** Funciona con la señal cortada; falta probar la fluidez en un celular real.
 2. Lugares, filtros y fichas. **Hecho.**
 3. Rutas y servicios. **Hecho**, salvo la ruta desde la ubicación del turista, que pasa al paso 5.
-4. Estado, avisos y acceso del administrador.
+4. Estado, avisos y acceso del administrador. **Hecho**: servidor propio (`servidor/`), estado en tarjetas, portada, ficha y mapa, copia del estado para usar sin señal y página `/admin`.
 5. Inglés, QR, ruta desde la ubicación del turista y uso sin conexión completo.

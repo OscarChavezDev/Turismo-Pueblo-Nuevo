@@ -135,6 +135,6 @@ function paseo({ titulo, lugares: slugs, porque }: (typeof PASEOS)[number], luga
 export const PIE = `
   <footer class="pie">
     <p class="pie-marca">Pueblo Nuevo</p>
-    <p><strong>Municipalidad Distrital de Pueblo Nuevo</strong><br />Leoncio Prado, Huánuco, Perú</p>
+    <p><strong>Municipalidad Distrital de Pueblo Nuevo</strong><br />Leoncio Prado, Huánuco, Perú<br /><a class="pie-acceso" href="/admin">Acceso municipal</a></p>
     <p>Las vistas de fondo son ilustraciones hechas con el mapa 3D de esta guía; las marcadas «Foto real» son fotos de los lugares. Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, suelo © <a href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover 2021</a>, relieve de <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>. Contiene datos Copernicus Sentinel 2026.</p>
   </footer>`;

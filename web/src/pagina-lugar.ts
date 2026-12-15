@@ -1,6 +1,6 @@
 import type { Pagina } from './main';
 import type { MapaGuia } from './mapa';
-import { costo, distancia, SERVICIOS, tiempo, trazoSvg, type Guia, type Lugar } from './lugares';
+import { costo, distancia, hayWebGL2, SERVICIOS, sinMapa, tiempo, trazoSvg, type Guia, type Lugar } from './lugares';
 import { PIE } from './pagina-inicio';
 import { etiquetaTipo, fotoReal, imagen, tarjeta } from './tarjeta';
 
@@ -23,6 +23,7 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
         </div>
       </header>
       <div class="resumen-caja">
+        <div class="estado-ficha" data-estado="${lugar.slug}" data-forma="ficha" hidden></div>
         <dl class="resumen">
           <div><dt>Ingreso</dt><dd>${costo(lugar)}</dd></div>
           <div><dt>Desde Tingo María</dt><dd>${tiempo(lugar.minutos)}</dd></div>
@@ -115,6 +116,12 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
   const vigia = new IntersectionObserver(async ([entrada]) => {
     if (!entrada.isIntersecting) return;
     vigia.disconnect();
+    const fija = { src: `/vistas/ruta-${lugar.slug}.webp`, alt: `Mapa de la ruta desde la Plaza de Armas de Tingo María hasta ${lugar.nombre}` };
+    if (!hayWebGL2()) {
+      marco.innerHTML = sinMapa(null, 'Sigue los pasos escritos.', fija);
+      acciones.hidden = true;
+      return;
+    }
     try {
       const { crearMapa } = await import('./mapa');
       const nuevo = await crearMapa(marco, guia, { lugar });
@@ -122,7 +129,7 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
       else mapa = nuevo;
     } catch (error) {
       console.error(error);
-      marco.innerHTML = '<p class="sin-mapa">Este equipo no puede mostrar el mapa. Sigue los pasos escritos.</p>';
+      marco.innerHTML = sinMapa(error, 'Mientras tanto, sigue los pasos escritos.', fija);
       acciones.hidden = true;
     }
   }, { rootMargin: '600px' });

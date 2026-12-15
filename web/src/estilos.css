@@ -21,6 +21,7 @@
   scroll-padding-top: calc(var(--cabecera) + 12px);
 }
 * { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
 body { background: var(--fondo); overflow-x: hidden; }
 img { display: block; max-width: 100%; height: auto; }
 ul, ol { padding: 0; list-style: none; }
@@ -349,3 +350,63 @@ h2 { font-size: clamp(1.875rem, 4.6vw, 3rem); font-weight: 800; }
 @keyframes acercar { from { transform: scale(1.08); } }
 @keyframes subir { from { opacity: 0; transform: translateY(18px); } }
 @keyframes llenar { to { width: 100%; } }
+
+/* Estado de los lugares y avisos */
+.sello {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border-radius: 999px;
+  font: 800 0.8125rem / 1.2 Figtree, sans-serif; white-space: nowrap; background: #fff; color: var(--tinta);
+}
+.sello::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sello-apto { background: #dff5e6; color: #11663a; }
+.sello-aviso { background: #fff1cc; color: #8a5300; }
+.sello-cerrado { background: #ffe0e3; color: #a3172b; }
+.sello-sin-confirmar { background: #e8edeb; color: #4d5d57; }
+.chip-estado { position: absolute; z-index: 2; top: 18px; right: 18px; }
+.portada-estado { margin-top: 12px; }
+.globo-estado { margin: 6px 0 2px; }
+.estado-ficha { grid-column: 1 / -1; display: grid; gap: 10px; }
+.estado-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--suave); }
+.estado-copia { color: var(--suave); font-size: 0.875rem; }
+.aviso { padding: 12px 16px; border-left: 5px solid #e0a100; border-radius: 12px; background: #fff7dc; }
+.aviso p { margin-top: 2px; }
+.aviso small { display: block; margin-top: 4px; color: var(--suave); }
+.aviso-info { border-color: #1a7fbb; background: #e5f3fb; }
+.aviso-cerrado { border-color: #c81e35; background: #ffecee; }
+.pie-acceso { display: inline-block; margin-top: 10px; font-size: 0.875rem; opacity: 0.75; }
+
+/* Acceso municipal */
+.admin { max-width: 920px; margin: 0 auto; padding: calc(var(--cabecera) * 0 + 40px) 16px 80px; display: grid; gap: 18px; }
+.admin h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; }
+.admin-ayuda, .admin-espera { color: var(--suave); }
+.admin-entrar { display: grid; gap: 14px; max-width: 380px; padding: 24px; border-radius: 22px; background: var(--papel); box-shadow: var(--sombra); }
+.admin label { display: grid; gap: 6px; font-weight: 700; }
+.admin input, .admin select, .admin textarea {
+  width: 100%; padding: 11px 13px; border: 1.5px solid var(--linea); border-radius: 12px; background: #fff; font: inherit; font-weight: 400; color: var(--tinta);
+}
+.admin input:focus, .admin select:focus, .admin textarea:focus { outline: 3px solid var(--mango); outline-offset: 1px; border-color: transparent; }
+.mensaje { min-height: 1.5em; font-weight: 700; color: var(--hoja); }
+.admin-entrar .mensaje { color: #a3172b; }
+.admin-cabeza { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 14px; }
+.admin-todo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-radius: 20px; background: #dff5e6; }
+.admin-todo.pendiente { background: #fff1cc; }
+.admin-lugares { display: grid; gap: 14px; }
+.admin-lugar { display: grid; gap: 12px; padding: 18px 20px; border-radius: 20px; background: var(--papel); box-shadow: var(--sombra); border-left: 6px solid #2fa35f; }
+.admin-lugar.pendiente { border-left-color: #e0a100; }
+.admin-lugar-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-lugar h2 { font-size: 1.375rem; font-weight: 800; }
+.admin-lugar h2 a { text-decoration: none; }
+.admin-lugar-cabeza p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; color: var(--suave); }
+.admin-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-aviso { display: grid; gap: 10px; justify-items: start; }
+@media (min-width: 600px) { .admin-aviso { grid-template-columns: 1fr auto; align-items: center; } }
+.admin-form { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--fondo); }
+.admin-cabeza .boton.claro { background: var(--papel); box-shadow: var(--sombra); }
+.admin .boton:disabled { opacity: 0.6; cursor: progress; }
+
+.sin-mapa small { display: block; margin-top: 8px; font-size: 0.75rem; opacity: 0.7; overflow-wrap: anywhere; }
+.sin-mapa.con-imagen { position: relative; height: 100%; padding: 0; }
+.sin-mapa.con-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sin-mapa.con-imagen p {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px 14px; border-radius: 14px;
+  background: rgb(255 255 255 / 0.94); box-shadow: var(--sombra); font-size: 0.9375rem;
+}

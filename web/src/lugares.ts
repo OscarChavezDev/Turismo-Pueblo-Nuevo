@@ -67,6 +67,39 @@ async function leer<T>(archivo: string): Promise<T> {
   return respuesta.json();
 }
 
+let webgl2: boolean | undefined;
+/** El mapa necesita WebGL2. Algunos equipos antiguos o navegadores con el 3D apagado no lo tienen. */
+export function hayWebGL2() {
+  if (webgl2 === undefined) {
+    try {
+      const contexto = document.createElement('canvas').getContext('webgl2');
+      webgl2 = Boolean(contexto);
+      contexto?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      webgl2 = false;
+    }
+  }
+  return webgl2;
+}
+
+/**
+ * Lo que se ve en lugar del mapa: una imagen fija (dibujada de antemano con el mismo mapa) y por qué.
+ * Sin «error», el equipo no tiene WebGL2; con «error», el mapa falló y va el motivo en letra chica.
+ */
+export function sinMapa(error: unknown, siguiente: string, imagen?: { src: string; alt: string; alta?: string }) {
+  const motivo = error ? String((error as Error)?.message ?? error).slice(0, 160).replace(/[&<>"']/g, '') : '';
+  const texto = !error
+    ? 'Este equipo no puede mostrar el mapa interactivo, así que lo ves en imagen.'
+    : /webgl/i.test(motivo)
+      ? 'Este navegador tiene apagado el 3D (WebGL). Actualiza Chrome o activa la aceleración por hardware.'
+      : 'No se pudo cargar el mapa. Revisa tu conexión y recarga la página.';
+  return `
+    <div class="sin-mapa ${imagen ? 'con-imagen' : ''}">
+      ${imagen ? `<picture>${imagen.alta ? `<source media="(max-aspect-ratio: 4/5)" srcset="${imagen.alta}" />` : ''}<img src="${imagen.src}" alt="${imagen.alt}" /></picture>` : ''}
+      <p>${texto} ${siguiente}${motivo ? `<small>Detalle: ${motivo}</small>` : ''}</p>
+    </div>`;
+}
+
 export async function cargarGuia(): Promise<Guia> {
   const [lugares, rutas, servicios, fotos] = await Promise.all([
     leer<Lugar[]>('recursos.json'),

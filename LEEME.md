@@ -38,7 +38,7 @@ Los Excel de esta carpeta son la fuente. Se necesita Python con `openpyxl`; para
 | 3 | `python herramientas/preparar_rutas.py` | Rutas desde la Plaza de Armas hasta cada lugar |
 | 4 | `python herramientas/preparar_detalles.py` | Suelo, casas, árboles y adornos del mapa 3D |
 | 5 | `python herramientas/preparar_fotos.py` | Fotos de `fotos/` (las anotadas en `fotos/fuentes.csv`) en tamaño web |
-| 6 | `npm run vistas` (en `web/`) | Vistas 3D de la portada y las fichas. Necesita `npm run dev` abierto en otra ventana y Google Chrome |
+| 6 | `npm run vistas` (en `web/`) | Vistas 3D de la portada y las fichas, e imágenes fijas de cada ruta para equipos sin 3D. Necesita `npm run dev` abierto en otra ventana y Google Chrome |
 
 Después, `npm run build` en `web/`.
 

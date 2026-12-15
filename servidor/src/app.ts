@@ -194,7 +194,7 @@ export function crearApp({ base, recursos, sitio, seguro = false, ahora = () => 
   if (sitio && existsSync(join(sitio, 'index.html'))) {
     app.register(fastifyStatic, {
       root: sitio,
-      wildcard: false,
+      wildcard: true, // busca el archivo en cada pedido: sirve también lo compilado después de arrancar
       setHeaders(respuesta, ruta) {
         // Los archivos con huella en el nombre no cambian nunca; el resto se revisa en cada visita.
         const fijo = /[\\/]assets[\\/]/.test(ruta);

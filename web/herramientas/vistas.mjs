@@ -1,6 +1,6 @@
 // Dibuja las ilustraciones de la página (public/vistas) con el propio mapa 3D.
 // Uso: con `npm run dev` abierto en otra ventana, `npm run vistas -- [nombre…]`
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer-core';
 
 const SITIO = process.env.SITIO ?? 'http://localhost:5173';
@@ -94,6 +94,38 @@ for (const [nombre, ambiente, camara, width, height] of tomas) {
   }, AMBIENTES[ambiente], camara, nombre === 'mapa');
   await new Promise((r) => setTimeout(r, 4500));
   await pagina.screenshot({ path: `public/vistas/${nombre}.webp`, type: 'webp', quality: 80 });
+  console.log(nombre);
+}
+// Vista general con los cinco lugares, para la página del mapa en equipos sin WebGL2.
+for (const [nombre, width, height] of [['mapa-lugares', 1440, 900], ['mapa-lugares-alta', 460, 960]]) {
+  if (pedidas.length && !pedidas.some((p) => nombre.startsWith(p))) continue;
+  await pagina.setViewport({ width, height, deviceScaleFactor: 2 });
+  await pagina.goto(`${SITIO}/mapa`, { waitUntil: 'load' });
+  await pagina.waitForSelector('.lugar');
+  await pagina.addStyleTag({ content: '.cabecera,.controles,.maplibregl-control-container{display:none!important}#contenido{height:100dvh!important}' });
+  await pagina.evaluate(() => window.mapa.resize());
+  await pagina.evaluate(() => document.querySelector('.suelto')?.click());
+  await new Promise((r) => setTimeout(r, 6000));
+  await pagina.screenshot({ path: `public/vistas/${nombre}.webp`, type: 'webp', quality: 76 });
+  console.log(nombre);
+}
+
+// Imagen fija de cada ruta, para equipos sin 3D (WebGL2): se muestra en lugar del mapa.
+const RECURSOS = JSON.parse(await readFile('public/datos/recursos.json', 'utf8'));
+for (const { slug } of RECURSOS) {
+  const nombre = `ruta-${slug}`;
+  if (pedidas.length && !pedidas.some((p) => nombre.startsWith(p))) continue;
+  await pagina.setViewport({ width: 1100, height: 1000, deviceScaleFactor: 2 });
+  await pagina.goto(`${SITIO}/lugar/${slug}`, { waitUntil: 'load' });
+  await pagina.waitForSelector('#ruta');
+  await pagina.evaluate(() => document.querySelector('#ruta').scrollIntoView({ behavior: 'instant' }));
+  await pagina.waitForSelector('.mapa .maplibregl-canvas');
+  await pagina.addStyleTag({ content: '.controles,.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{display:none!important}' });
+  await new Promise((r) => setTimeout(r, 3000));
+  await pagina.click('[data-accion="ruta"]');
+  await new Promise((r) => setTimeout(r, 5000));
+  const marco = await pagina.$('.mapa-marco');
+  await marco.screenshot({ path: `public/vistas/${nombre}.webp`, type: 'webp', quality: 78 });
   console.log(nombre);
 }
 await navegador.close();

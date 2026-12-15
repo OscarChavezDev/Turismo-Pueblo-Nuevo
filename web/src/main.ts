@@ -9,6 +9,8 @@ import { cargarGuia, type Guia } from './lugares';
 import { paginaInicio } from './pagina-inicio';
 import { paginaLugar } from './pagina-lugar';
 import { paginaMapa } from './pagina-mapa';
+import { paginaAdmin } from './pagina-admin';
+import { vigilarEstado } from './estado';
 
 /** Lo que devuelve cada página: su título y, si hace falta, cómo cerrarla. */
 export interface Pagina { titulo: string; cerrar?: () => void }
@@ -29,9 +31,10 @@ function mostrar(guia: Guia) {
   const [, seccion, slug] = location.pathname.split('/');
   const lugar = seccion === 'lugar' && guia.lugares.find((l) => l.slug === slug);
   document.body.classList.toggle('con-mapa', seccion === 'mapa');
-  document.body.classList.toggle('con-portada', seccion !== 'mapa'); // la cabecera va sobre la imagen
+  document.body.classList.toggle('con-portada', seccion !== 'mapa' && seccion !== 'admin'); // la cabecera va sobre la imagen
   actual = lugar ? paginaLugar(contenido, guia, lugar)
     : seccion === 'mapa' ? paginaMapa(contenido, guia)
+      : seccion === 'admin' ? paginaAdmin(contenido, guia)
       : paginaInicio(contenido, guia);
   document.title = `${actual.titulo} · Pueblo Nuevo`;
 }
@@ -91,6 +94,17 @@ async function guardarParaSinSenal() {
   if (!yaGuardada) return avisar('Guía guardada: ya puedes usarla sin señal.', 6);
 }
 
+// Tras publicar una versión nueva, una página abierta con la anterior puede pedir un archivo
+// que ya no existe (por ejemplo, el del mapa): se recarga una vez para tomar la versión nueva.
+addEventListener('vite:preloadError', (evento) => {
+  const ultima = Number(sessionStorage.getItem('recarga') ?? 0);
+  if (Date.now() - ultima < 60_000) return; // ya se intentó hace poco: no entrar en un ciclo
+  sessionStorage.setItem('recarga', String(Date.now()));
+  evento.preventDefault();
+  location.reload();
+});
+
+vigilarEstado(contenido);
 cargarGuia().then(navegacion).catch((error) => {
   console.error(error);
   avisar('No se pudo cargar la guía. Revisa tu conexión y vuelve a intentarlo.');

@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/api/:ruta*", "destination": "https://turismo-pueblo-nuevo-api.onrender.com/api/:ruta*" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/)[^.]*)", "destination": "/index.html" }
   ],
   "headers": [
     {
