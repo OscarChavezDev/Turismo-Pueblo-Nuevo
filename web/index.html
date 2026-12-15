@@ -8,18 +8,24 @@
     <meta name="theme-color" content="#083328" />
     <link rel="icon" href="/icono.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="/tema.js"></script>
   </head>
   <body>
     <header class="cabecera">
       <a class="marca" href="/"><img src="/icono.svg" alt="" width="36" height="36" />Pueblo Nuevo</a>
       <nav aria-label="Principal">
-        <a href="/#lugares">Lugares</a>
-        <a href="/mapa">Mapa 3D</a>
+        <a class="nav-lugares" href="/#lugares" data-en="Places">Lugares</a>
+        <a href="/mapa" data-en="3D map">Mapa 3D</a>
+        <button type="button" class="ajuste" id="cambiar-idioma"></button>
+        <button type="button" class="ajuste" id="cambiar-tema">
+          <svg class="trazo luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          <svg class="trazo sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        </button>
       </nav>
     </header>
     <main id="contenido" tabindex="-1"></main>
     <p id="estado" class="estado" role="status" hidden></p>
-    <noscript>Esta guía necesita JavaScript para mostrar los lugares y el mapa.</noscript>
+    <noscript>Esta guía necesita JavaScript para mostrar los lugares y el mapa. / This guide needs JavaScript to show the places and the map.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

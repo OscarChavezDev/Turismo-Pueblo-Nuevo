@@ -3,7 +3,7 @@
 Lee las fotos anotadas en fotos/fuentes.csv (en ese orden) y escribe:
   web/public/fotos/{nombre}.webp        hasta 1600 px de ancho, para verlas en grande
   web/public/fotos/{nombre}-chica.webp  hasta 640 px, para tarjetas y miniaturas
-  web/public/datos/fotos.json           {lugar: [{grande, chica, ancho, alto, texto, autor, foco}]}
+  web/public/datos/fotos.json           {lugar: [{grande, chica, ancho, alto, texto, textoEn, autor, foco}]}
 Nunca agranda una foto: si es chica, se publica con su tamaño.
 """
 import csv
@@ -40,7 +40,7 @@ def main():
             fotos.setdefault(lugar, []).append({
                 "grande": f"/fotos/{nombre}.webp", "chica": f"/fotos/{nombre}-chica.webp",
                 "ancho": foto.width, "alto": foto.height,
-                "texto": fila["nota"].strip(), "autor": fila["autor"].strip(),
+                "texto": fila["nota"].strip(), "textoEn": (fila.get("nota en inglés") or "").strip(), "autor": fila["autor"].strip(),
                 "foco": int(fila.get("encuadre (altura del punto de interés en %)") or 50),
             })
             print(f"{lugar}: {nombre} ({foto.width}×{foto.height})")

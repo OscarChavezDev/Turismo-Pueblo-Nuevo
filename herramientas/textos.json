@@ -10,7 +10,24 @@
       "En el caserío Los Milagros, entra por el camino de la laguna.",
       "El camino termina junto al muelle."
     ],
-    "consejos": ["Nada solo en la zona señalada: la laguna es profunda."]
+    "consejos": [
+      "Nada solo en la zona señalada: la laguna es profunda."
+    ],
+    "en": {
+      "lema": "Boats, a pier and riverside restaurants by the water",
+      "descripcion": [
+        "The best-known lake in the district and the only one of the five places listed in MINCETUR's tourism inventory (Peru's Ministry of Tourism). It is up to 8 metres deep and shares a wetland with Laguna Mística.",
+        "On the shore there is a pier, restaurants, a swimming area and space for children. It is the place with the most services in this guide."
+      ],
+      "pasos": [
+        "Leave the Plaza de Armas in Tingo María along the Fernando Belaúnde Terry highway, towards Pueblo Nuevo.",
+        "In the village of Los Milagros, turn onto the road to the lake.",
+        "The road ends by the pier."
+      ],
+      "consejos": [
+        "Swim only in the marked area: the lake is deep."
+      ]
+    }
   },
   "catarata-cachiyacu": {
     "lema": "Una caída de agua junto a San Juan de Porvenir",
@@ -23,7 +40,26 @@
       "Toma el desvío que pasa por Saipai y Wiracocha hasta San Juan de Porvenir.",
       "Desde la entrada, camina unos 3 minutos."
     ],
-    "consejos": ["Es un viaje de medio día: sal temprano.", "Usa calzado que no resbale."]
+    "consejos": [
+      "Es un viaje de medio día: sal temprano.",
+      "Usa calzado que no resbale."
+    ],
+    "en": {
+      "lema": "A waterfall next to San Juan de Porvenir",
+      "descripcion": [
+        "The waterfall is beside the village of San Juan de Porvenir, in the upper part of the district. It is the farthest place from Tingo María, but the walk is very short: the entrance is right by the road.",
+        "Admission is free."
+      ],
+      "pasos": [
+        "Leave the Plaza de Armas along the Fernando Belaúnde Terry highway to Santa Lucía.",
+        "Take the turn-off through Saipai and Wiracocha to San Juan de Porvenir.",
+        "From the entrance, walk for about 3 minutes."
+      ],
+      "consejos": [
+        "It is a half-day trip: set off early.",
+        "Wear non-slip shoes."
+      ]
+    }
   },
   "bosque-renaco": {
     "lema": "Árboles que bajan raíces como columnas",
@@ -36,7 +72,26 @@
       "Entra por las calles del caserío.",
       "Camina el último tramo hasta los árboles."
     ],
-    "consejos": ["No trepes ni cortes las raíces: sostienen al árbol.", "Lleva repelente."]
+    "consejos": [
+      "No trepes ni cortes las raíces: sostienen al árbol.",
+      "Lleva repelente."
+    ],
+    "en": {
+      "lema": "Trees that drop roots like columns",
+      "descripcion": [
+        "The renaco is an Amazonian tree that lowers roots from its branches until they look like trunks. In this forest, on one side of the village of Santa Lucía, several grow together.",
+        "It is the closest place in travel time, and admission is free."
+      ],
+      "pasos": [
+        "Leave the Plaza de Armas along the Fernando Belaúnde Terry highway to Santa Lucía.",
+        "Go in through the streets of the village.",
+        "Walk the last stretch to the trees."
+      ],
+      "consejos": [
+        "Do not climb or cut the roots: they hold the tree up.",
+        "Bring insect repellent."
+      ]
+    }
   },
   "laguna-mistica": {
     "lema": "Una laguna tranquila al pie del cerro",
@@ -48,7 +103,23 @@
       "Pasa la entrada de la Laguna de los Milagros y toma el desvío señalado a la Laguna Mística.",
       "Desde el camino, sigue a pie hasta la recepción y la orilla."
     ],
-    "consejos": ["El nivel del agua cambia durante el año: pregunta antes de ir."]
+    "consejos": [
+      "El nivel del agua cambia durante el año: pregunta antes de ir."
+    ],
+    "en": {
+      "lema": "A quiet lake at the foot of the hill",
+      "descripcion": [
+        "It lies in the Manjú sector, very close to Laguna de los Milagros, with which it shares a wetland. It is smaller and has fewer services: a reception and toilets."
+      ],
+      "pasos": [
+        "Leave the Plaza de Armas along the Fernando Belaúnde Terry highway, towards Pueblo Nuevo.",
+        "Pass the entrance to Laguna de los Milagros and take the signposted turn-off to Laguna Mística.",
+        "From the road, continue on foot to the reception and the shore."
+      ],
+      "consejos": [
+        "The water level changes during the year: ask before you go."
+      ]
+    }
   },
   "cueva-del-dios-eros": {
     "lema": "Unos 600 metros bajo el cerro",
@@ -60,6 +131,24 @@
       "Toma el desvío hacia el caserío Soledad.",
       "Deja el camino y sube a pie hasta la entrada de la cueva."
     ],
-    "consejos": ["Entra acompañado y con linterna.", "Usa ropa que se pueda ensuciar y calzado firme."]
+    "consejos": [
+      "Entra acompañado y con linterna.",
+      "Usa ropa que se pueda ensuciar y calzado firme."
+    ],
+    "en": {
+      "lema": "About 600 metres under the hill",
+      "descripcion": [
+        "A natural cave about 600 metres long, in the village of Soledad, at about 690 metres above sea level."
+      ],
+      "pasos": [
+        "Leave the Plaza de Armas along the Fernando Belaúnde Terry highway, towards Pueblo Nuevo.",
+        "Take the turn-off to the village of Soledad.",
+        "Leave the road and walk up to the cave entrance."
+      ],
+      "consejos": [
+        "Go in with company and bring a torch.",
+        "Wear clothes that can get dirty and sturdy shoes."
+      ]
+    }
   }
 }

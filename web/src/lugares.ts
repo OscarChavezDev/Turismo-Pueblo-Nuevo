@@ -1,3 +1,5 @@
+import { t } from './idioma';
+
 export type Tipo = 'laguna' | 'catarata' | 'bosque' | 'cueva';
 
 export interface Lugar {
@@ -16,24 +18,26 @@ export interface Lugar {
   consejos: string[];
   /** Fotos reales, la primera es la principal (herramientas/preparar_fotos.py). */
   fotos: Foto[];
+  /** Los mismos textos en inglés (herramientas/textos.json). */
+  en?: Pick<Lugar, 'lema' | 'descripcion' | 'pasos' | 'consejos'>;
 }
 
-export interface Foto { grande: string; chica: string; ancho: number; alto: number; texto: string; autor: string; /** Altura del punto de interés, en %, para recortarla. */ foco: number }
+export interface Foto { grande: string; chica: string; ancho: number; alto: number; texto: string; textoEn?: string; autor: string; /** Altura del punto de interés, en %, para recortarla. */ foco: number }
 
 type Punto = [lon: number, lat: number];
 export interface Ruta { metros: number; metros_pie: number; aproximado: boolean; via: Punto[]; pie: Punto[] }
-export interface Servicio { recurso: number; tipo: string; es: string; provisional: boolean }
+export interface Servicio { recurso: number; tipo: string; es: string; en?: string; provisional: boolean }
 export interface Guia { lugares: Lugar[]; rutas: Record<string, Ruta>; servicios: Servicio[] }
 
 /**
  * Color e ícono de cada tipo (docs/02-diseno.md, sección 4) y cómo se acerca el mapa: el zoom y,
  * si hace falta verlo de frente, el rumbo que indica herramientas/preparar_detalles.py.
  */
-export const TIPOS: Record<Tipo, { nombre: string; color: string; acercar: number; rumbo?: number; icono: string }> = {
-  laguna: { nombre: 'Laguna', color: '#1a7fbb', acercar: 15.8, icono: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z"/>' },
-  catarata: { nombre: 'Catarata', color: '#0b8577', acercar: 17.6, rumbo: 47, icono: '<path class="trazo" d="M7 3v10M12 3v13M17 3v10M2 20q2.500-2.500 5 0t5 0 5 0 5 0"/>' },
-  bosque: { nombre: 'Bosque', color: '#35843f', acercar: 16.2, icono: '<path d="M12 2 5 11h3l-4 6h7v5h2v-5h7l-4-6h3z"/>' },
-  cueva: { nombre: 'Cueva', color: '#7c55bd', acercar: 17.6, rumbo: 242, icono: '<path fill-rule="evenodd" d="M2 21 7 8l5-5 6 6 4 12zm6 0h8v-4a4 4 0 0 0-8 0z"/>' },
+export const TIPOS: Record<Tipo, { nombre: string; en: [string, string]; color: string; acercar: number; rumbo?: number; icono: string }> = {
+  laguna: { nombre: 'Laguna', en: ['Lake', 'Lakes'], color: '#1a7fbb', acercar: 15.8, icono: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z"/>' },
+  catarata: { nombre: 'Catarata', en: ['Waterfall', 'Waterfalls'], color: '#0b8577', acercar: 17.6, rumbo: 47, icono: '<path class="trazo" d="M7 3v10M12 3v13M17 3v10M2 20q2.500-2.500 5 0t5 0 5 0 5 0"/>' },
+  bosque: { nombre: 'Bosque', en: ['Forest', 'Forests'], color: '#35843f', acercar: 16.2, icono: '<path d="M12 2 5 11h3l-4 6h7v5h2v-5h7l-4-6h3z"/>' },
+  cueva: { nombre: 'Cueva', en: ['Cave', 'Caves'], color: '#7c55bd', acercar: 17.6, rumbo: 242, icono: '<path fill-rule="evenodd" d="M2 21 7 8l5-5 6 6 4 12zm6 0h8v-4a4 4 0 0 0-8 0z"/>' },
 };
 
 /** Trazos de 24×24 para los servicios, en el mapa y en las fichas. */
@@ -53,10 +57,15 @@ export const SERVICIOS: Record<string, { color: string; trazo: string }> = {
   basura: { color: '#5d6b62', trazo: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13' },
 };
 
+/** «Laguna» o «Lagunas», en el idioma elegido. */
+export const nombreTipo = (tipo: Tipo, varios = false) =>
+  t(TIPOS[tipo].nombre + (varios ? 's' : ''), TIPOS[tipo].en[varios ? 1 : 0]);
+export const nombreServicio = (s: Servicio) => t(s.es, s.en ?? s.es);
+
 export const trazoSvg = (trazo: string) => `<svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="${trazo}"/></svg>`;
 export const iconoSvg = (tipo: Tipo) => `<svg viewBox="0 0 24 24" aria-hidden="true">${TIPOS[tipo].icono}</svg>`;
 
-export const costo = (l: Lugar) => (l.costo ? `S/ ${l.costo}` : 'Libre');
+export const costo = (l: Lugar) => (l.costo ? `S/ ${l.costo}` : t('Libre', 'Free'));
 export const tiempo = (min: number) =>
   [Math.floor(min / 60) && `${Math.floor(min / 60)} h`, min % 60 && `${min % 60} min`].filter(Boolean).join(' ');
 export const distancia = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
@@ -89,14 +98,14 @@ export function hayWebGL2() {
 export function sinMapa(error: unknown, siguiente: string, imagen?: { src: string; alt: string; alta?: string }) {
   const motivo = error ? String((error as Error)?.message ?? error).slice(0, 160).replace(/[&<>"']/g, '') : '';
   const texto = !error
-    ? 'Este equipo no puede mostrar el mapa interactivo, así que lo ves en imagen.'
+    ? t('Este equipo no puede mostrar el mapa interactivo, así que lo ves en imagen.', 'This device cannot show the interactive map, so you see it as a picture.')
     : /webgl/i.test(motivo)
-      ? 'Este navegador tiene apagado el 3D (WebGL). Actualiza Chrome o activa la aceleración por hardware.'
-      : 'No se pudo cargar el mapa. Revisa tu conexión y recarga la página.';
+      ? t('Este navegador tiene apagado el 3D (WebGL). Actualiza Chrome o activa la aceleración por hardware.', '3D (WebGL) is turned off in this browser. Update Chrome or turn on hardware acceleration.')
+      : t('No se pudo cargar el mapa. Revisa tu conexión y recarga la página.', 'The map could not be loaded. Check your connection and reload the page.');
   return `
     <div class="sin-mapa ${imagen ? 'con-imagen' : ''}">
       ${imagen ? `<picture>${imagen.alta ? `<source media="(max-aspect-ratio: 4/5)" srcset="${imagen.alta}" />` : ''}<img src="${imagen.src}" alt="${imagen.alt}" /></picture>` : ''}
-      <p>${texto} ${siguiente}${motivo ? `<small>Detalle: ${motivo}</small>` : ''}</p>
+      <p>${texto} ${siguiente}${motivo ? `<small>${t('Detalle', 'Details')}: ${motivo}</small>` : ''}</p>
     </div>`;
 }
 

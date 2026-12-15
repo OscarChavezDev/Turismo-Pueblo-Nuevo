@@ -11,7 +11,9 @@ import { paginaLugar } from './pagina-lugar';
 import { paginaMapa } from './pagina-mapa';
 import { paginaAdmin } from './pagina-admin';
 import { paginaQr } from './pagina-qr';
-import { vigilarEstado } from './estado';
+import { pintarEstado, vigilarEstado } from './estado';
+import { aplicarIdioma, cambiarIdioma, idioma, t } from './idioma';
+import { cambiarTema, oscuro } from './tema';
 
 /** Lo que devuelve cada página: su título y, si hace falta, cómo cerrarla. */
 export interface Pagina { titulo: string; cerrar?: () => void }
@@ -40,6 +42,21 @@ function mostrar(guia: Guia) {
       : paginaInicio(contenido, guia);
   document.title = `${actual.titulo} · Pueblo Nuevo`;
 }
+
+/** Botones de idioma y de modo oscuro, en la cabecera. */
+const botonIdioma = document.getElementById('cambiar-idioma')!;
+const botonTema = document.getElementById('cambiar-tema')!;
+function rotularBotones() {
+  // El botón muestra el otro idioma, escrito en ese idioma.
+  botonIdioma.textContent = t('EN', 'ES');
+  botonIdioma.lang = t('en', 'es');
+  botonIdioma.setAttribute('aria-label', t('Read in English', 'Ver en español'));
+  botonTema.setAttribute('aria-label', oscuro() ? t('Usar modo claro', 'Use light mode') : t('Usar modo oscuro', 'Use dark mode'));
+}
+botonIdioma.addEventListener('click', () => cambiarIdioma(idioma === 'es' ? 'en' : 'es'));
+botonTema.addEventListener('click', () => { cambiarTema(); rotularBotones(); });
+aplicarIdioma();
+rotularBotones();
 
 function navegacion(guia: Guia) {
   const alBajar = () => document.body.classList.toggle('abajo', scrollY > 40);
@@ -78,6 +95,14 @@ function navegacion(guia: Guia) {
     });
   });
   history.scrollRestoration = 'manual';
+  // Al cambiar de idioma se vuelve a dibujar la página en el mismo punto.
+  addEventListener('idioma', () => {
+    const alto = scrollY;
+    rotularBotones();
+    mostrar(guia);
+    pintarEstado(contenido);
+    scrollTo(0, alto);
+  });
   mostrar(guia);
   if (location.hash) bajarA(location.hash);
 }
@@ -93,7 +118,7 @@ async function guardarParaSinSenal() {
     return;
   }
   await navigator.serviceWorker.ready;
-  if (!yaGuardada) return avisar('Guía guardada: ya puedes usarla sin señal.', 6);
+  if (!yaGuardada) return avisar(t('Guía guardada: ya puedes usarla sin señal.', 'Guide saved: you can now use it without signal.'), 6);
 }
 
 // Tras publicar una versión nueva, una página abierta con la anterior puede pedir un archivo
@@ -109,6 +134,6 @@ addEventListener('vite:preloadError', (evento) => {
 vigilarEstado(contenido);
 cargarGuia().then(navegacion).catch((error) => {
   console.error(error);
-  avisar('No se pudo cargar la guía. Revisa tu conexión y vuelve a intentarlo.');
+  avisar(t('No se pudo cargar la guía. Revisa tu conexión y vuelve a intentarlo.', 'The guide could not be loaded. Check your connection and try again.'));
 });
 guardarParaSinSenal().catch(console.error);

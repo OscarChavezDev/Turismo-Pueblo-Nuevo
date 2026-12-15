@@ -1,11 +1,12 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { LngLatBounds, Map, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { LngLatBounds, Map, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import urlTrabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { agregarDetalles, LUZ } from './detalles';
 import { estilo } from './estilo';
 import { SERVICIOS, TIPOS, type Guia, type Lugar } from './lugares';
 import { agregarMarcadores } from './marcadores';
+import { idioma, t } from './idioma';
 
 setWorkerUrl(urlTrabajador);
 
@@ -64,7 +65,7 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
 
   const mapa = new Map({
     container: sitio,
-    style: estilo,
+    style: idioma === 'en' ? creditosEnIngles(estilo) : estilo,
     bounds: limites,
     fitBoundsOptions: { padding: 50 },
     minZoom: 9.5,
@@ -76,10 +77,10 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
     // Dentro de una ficha, un dedo sigue bajando la página y dos mueven el mapa.
     cooperativeGestures: Boolean(lugar),
     locale: {
-      'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl y la rueda para acercar el mapa',
-      'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ y la rueda para acercar el mapa',
-      'CooperativeGesturesHandler.MobileHelpText': 'Usa dos dedos para mover el mapa',
-      'AttributionControl.ToggleAttribution': 'Ver créditos del mapa',
+      'CooperativeGesturesHandler.WindowsHelpText': t('Usa Ctrl y la rueda para acercar el mapa', 'Use Ctrl and the scroll wheel to zoom the map'),
+      'CooperativeGesturesHandler.MacHelpText': t('Usa ⌘ y la rueda para acercar el mapa', 'Use ⌘ and the scroll wheel to zoom the map'),
+      'CooperativeGesturesHandler.MobileHelpText': t('Usa dos dedos para mover el mapa', 'Use two fingers to move the map'),
+      'AttributionControl.ToggleAttribution': t('Ver créditos del mapa', 'Map credits'),
     },
   });
   mapa.touchZoomRotate.enableRotation();
@@ -87,10 +88,10 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
   const controles = document.createElement('div');
   controles.className = 'controles';
   controles.innerHTML = `
-    <div class="vista" role="group" aria-label="Vista del mapa">
+    <div class="vista" role="group" aria-label="${t('Vista del mapa', 'Map view')}">
       <button type="button" data-vista="2d">2D</button><button type="button" data-vista="3d">3D</button>
     </div>
-    ${lugar ? '' : '<button type="button" class="suelto">Ver todo</button>'}`;
+    ${lugar ? '' : `<button type="button" class="suelto">${t('Ver todo', 'Show all')}</button>`}`;
   sitio.parentElement!.append(controles);
   const [boton2D, boton3D] = controles.querySelectorAll<HTMLButtonElement>('.vista button');
 
@@ -192,7 +193,13 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
   }
   if (import.meta.env.DEV) Object.assign(window, { mapa, LUZ });
 
-  mapa.once('style.load', () => agregarIconos(mapa).catch(console.error));
+  mapa.once('style.load', () => {
+    // Los nombres de servicios y referencias tienen versión en inglés en los datos.
+    if (idioma === 'en') {
+      for (const capa of ['servicios', 'referencias']) mapa.setLayoutProperty(capa, 'text-field', ['coalesce', ['get', 'en'], ['get', 'es']]);
+    }
+    agregarIconos(mapa).catch(console.error);
+  });
   await new Promise<void>((listo) => mapa.once('load', () => listo()));
   const salida = document.createElement('div');
   salida.className = 'salida';
@@ -230,4 +237,12 @@ export async function crearMapa(sitio: HTMLElement, guia: Guia, { lugar, alTocar
       mapa.remove();
     },
   };
+}
+
+/** Los créditos del mapa, traducidos (el resto del estilo no tiene texto). */
+function creditosEnIngles(base: StyleSpecification): StyleSpecification {
+  const sources = Object.fromEntries(Object.entries(base.sources).map(([id, fuente]) => [id, 'attribution' in fuente && fuente.attribution
+    ? { ...fuente, attribution: fuente.attribution.replace('· relieve', '· elevation').replace('· suelo', '· land cover').replace('contiene datos Copernicus Sentinel 2026', 'contains Copernicus Sentinel data 2026') }
+    : fuente]));
+  return { ...base, sources } as StyleSpecification;
 }

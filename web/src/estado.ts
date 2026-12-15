@@ -1,6 +1,8 @@
 // Estado de cada lugar (apto, con aviso, sin confirmar), según docs/02-diseno.md, sección 5.
 // Se pide al servidor y se guarda una copia: sin señal, la guía muestra la última con su fecha.
 
+import { idioma, regional, t } from './idioma';
+
 export type Nivel = 'info' | 'precaucion' | 'cerrado';
 export interface Aviso { id: number; nivel: Nivel; texto: string; textoEn: string | null; inicio: string; fin: string | null }
 export interface EstadoLugar { estado: 'apto' | 'aviso' | 'sin-confirmar'; confirmado: string | null; avisos: Aviso[] }
@@ -21,6 +23,7 @@ let actual: { datos: Estado; copia: boolean } | null = (() => {
 let version = 0;
 
 export const NIVELES: Record<Nivel, string> = { info: 'Aviso', precaucion: 'Precaución', cerrado: 'Cerrado por ahora' };
+const NIVELES_EN: Record<Nivel, string> = { info: 'Notice', precaucion: 'Caution', cerrado: 'Closed for now' };
 
 /** Guarda un estado recién llegado del servidor y vuelve a dibujar lo que está en pantalla. */
 export function guardarEstado(datos: Estado) {
@@ -54,7 +57,7 @@ export function estadoDe(slug: string): EstadoLugar | undefined {
   return { ...e, avisos, estado: avisos.length ? 'aviso' : vigente ? 'apto' : 'sin-confirmar' };
 }
 
-const fecha = (iso: string, conHora = false) => new Intl.DateTimeFormat('es-PE', {
+const fecha = (iso: string, conHora = false) => new Intl.DateTimeFormat(regional(), {
   timeZone: ZONA, day: 'numeric', month: 'long', ...(conHora ? { hour: 'numeric', minute: '2-digit' } : {}),
 }).format(new Date(iso));
 
@@ -62,7 +65,7 @@ const fecha = (iso: string, conHora = false) => new Intl.DateTimeFormat('es-PE',
 export function haceCuanto(iso: string) {
   const dia = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(d);
   const dias = Math.round((Date.parse(dia(new Date())) - Date.parse(dia(new Date(iso)))) / DIA);
-  return dias <= 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${dias} días`;
+  return dias <= 0 ? t('hoy', 'today') : dias === 1 ? t('ayer', 'yesterday') : t(`hace ${dias} días`, `${dias} days ago`);
 }
 
 export const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -70,25 +73,29 @@ export const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCo
 /** Etiqueta corta para tarjetas, portada y mapa. */
 export function etiquetaEstado(e: EstadoLugar) {
   const peor = e.avisos.some((a) => a.nivel === 'cerrado') ? 'cerrado' : e.avisos.length ? 'aviso' : e.estado;
-  const texto = { apto: 'Apto', aviso: 'Con aviso', cerrado: 'Cerrado por ahora', 'sin-confirmar': 'Sin confirmar' }[peor];
+  const texto = (idioma === 'en'
+    ? { apto: 'Open', aviso: 'Notice', cerrado: 'Closed for now', 'sin-confirmar': 'Not confirmed' }
+    : { apto: 'Apto', aviso: 'Con aviso', cerrado: 'Cerrado por ahora', 'sin-confirmar': 'Sin confirmar' })[peor];
   return `<span class="sello sello-${peor}">${texto}</span>`;
 }
 
 export function avisoHtml(a: Aviso) {
   return `
     <div class="aviso aviso-${a.nivel}" role="note">
-      <strong>${NIVELES[a.nivel]}</strong>
-      <p>${escapar(a.texto)}</p>
-      <small>Publicado el ${fecha(a.inicio)}${a.fin ? ` · hasta el ${fecha(a.fin)}` : ''}</small>
+      <strong>${idioma === 'en' ? NIVELES_EN[a.nivel] : NIVELES[a.nivel]}</strong>
+      <p>${escapar(idioma === 'en' && a.textoEn ? a.textoEn : a.texto)}</p>
+      <small>${t(`Publicado el ${fecha(a.inicio)}`, `Posted ${fecha(a.inicio)}`)}${a.fin ? t(` · hasta el ${fecha(a.fin)}`, ` · until ${fecha(a.fin)}`) : ''}</small>
     </div>`;
 }
 
 /** Bloque completo de la ficha: estado, fecha de confirmación y avisos (antes del botón de ruta). */
 function fichaHtml(e: EstadoLugar) {
   const linea = e.estado === 'sin-confirmar'
-    ? `Sin confirmar${e.confirmado ? ` desde el ${fecha(e.confirmado)}` : ''}. Consulta antes de viajar.`
-    : `Confirmado por la municipalidad ${haceCuanto(e.confirmado!)}.`;
-  const copia = actual?.copia ? `<p class="estado-copia">Sin conexión. Estado guardado el ${fecha(actual.datos.revisado, true)}</p>` : '';
+    ? t(`Sin confirmar${e.confirmado ? ` desde el ${fecha(e.confirmado)}` : ''}. Consulta antes de viajar.`,
+      `Not confirmed${e.confirmado ? ` since ${fecha(e.confirmado)}` : ''}. Ask before you travel.`)
+    : t(`Confirmado por la municipalidad ${haceCuanto(e.confirmado!)}.`, `Confirmed by the municipality ${haceCuanto(e.confirmado!)}.`);
+  const guardado = actual?.copia ? fecha(actual.datos.revisado, true) : '';
+  const copia = guardado ? `<p class="estado-copia">${t(`Sin conexión. Estado guardado el ${guardado}`, `Offline. Status saved on ${guardado}`)}</p>` : '';
   return `<p class="estado-linea">${etiquetaEstado(e)} ${linea}</p>${e.avisos.map(avisoHtml).join('')}${copia}`;
 }
 

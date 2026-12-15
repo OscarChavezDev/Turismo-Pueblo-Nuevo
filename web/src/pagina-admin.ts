@@ -142,6 +142,9 @@ export function paginaAdmin(sitio: HTMLElement, guia: Guia): Pagina {
             <label>Texto que verá el turista
               <textarea name="texto" required minlength="5" maxlength="280" rows="3" placeholder="Ej.: Camino con barro por las lluvias, lleva botas."></textarea>
             </label>
+            <label>El mismo texto en inglés (opcional; si lo dejas vacío, se muestra en español)
+              <textarea name="textoEn" maxlength="280" rows="2" lang="en" placeholder="E.g.: Muddy trail after the rain, wear boots."></textarea>
+            </label>
             <label>Hasta (opcional; si lo dejas vacío, sigue hasta que lo retires)
               <input name="fin" type="date" min="${new Date(Date.now() + DIA).toLocaleDateString('en-CA', { timeZone: 'America/Lima' })}" />
             </label>
@@ -198,6 +201,7 @@ export function paginaAdmin(sitio: HTMLElement, guia: Guia): Pagina {
           lugar: form.dataset.lugar,
           nivel: datos.get('nivel'),
           texto: datos.get('texto'),
+          textoEn: datos.get('textoEn') || undefined,
           // La fecha elegida vale hasta el final de ese día, hora de Perú.
           fin: fin ? `${fin}T23:59:59-05:00` : undefined,
         }), 'Aviso publicado: ya se ve en la guía.');

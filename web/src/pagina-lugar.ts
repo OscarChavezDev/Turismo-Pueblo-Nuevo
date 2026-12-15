@@ -1,7 +1,8 @@
 import type { Pagina } from './main';
 import type { MapaGuia } from './mapa';
-import { costo, distancia, hayWebGL2, SERVICIOS, sinMapa, tiempo, trazoSvg, type Guia, type Lugar } from './lugares';
-import { PIE } from './pagina-inicio';
+import { t, textoFoto, textos } from './idioma';
+import { costo, distancia, hayWebGL2, nombreServicio, SERVICIOS, sinMapa, tiempo, trazoSvg, type Guia, type Lugar } from './lugares';
+import { pie } from './pagina-inicio';
 import { etiquetaTipo, fotoReal, imagen, tarjeta } from './tarjeta';
 
 export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagina {
@@ -9,92 +10,93 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
   const servicios = guia.servicios.filter((s) => s.recurso === lugar.codigo && s.tipo !== 'entrada' && s.tipo !== 'basura');
   const otros = guia.lugares.filter((l) => l !== lugar)
     .sort((a, b) => lejania(a, lugar) - lejania(b, lugar)).slice(0, 3);
+  const texto = textos(lugar);
 
   sitio.innerHTML = `
     <article>
       <header class="ficha-cabeza">
-        ${imagen(lugar, `Ilustración 3D de ${lugar.nombre}`, 'fetchpriority="high"')}
+        ${imagen(lugar, t(`Ilustración 3D de ${lugar.nombre}`, `3D illustration of ${lugar.nombre}`), 'fetchpriority="high"')}
         ${fotoReal(lugar)}
         <div class="ficha-titulo">
-          <a class="volver" href="/#lugares">← Todos los lugares</a>
+          <a class="volver" href="/#lugares">← ${t('Todos los lugares', 'All places')}</a>
           ${etiquetaTipo(lugar)}
           <h1>${lugar.nombre}</h1>
-          <p class="lema">${lugar.lema}</p>
+          <p class="lema">${texto.lema}</p>
         </div>
       </header>
       <div class="resumen-caja">
         <div class="estado-ficha" data-estado="${lugar.slug}" data-forma="ficha" hidden></div>
         <dl class="resumen">
-          <div><dt>Ingreso</dt><dd>${costo(lugar)}</dd></div>
-          <div><dt>Desde Tingo María</dt><dd>${tiempo(lugar.minutos)}</dd></div>
-          <div><dt>Por carretera</dt><dd>${distancia(ruta.metros)}</dd></div>
-          <div><dt>A pie</dt><dd>${distancia(ruta.metros_pie)}</dd></div>
+          <div><dt>${t('Ingreso', 'Entry')}</dt><dd>${costo(lugar)}</dd></div>
+          <div><dt>${t('Desde Tingo María', 'From Tingo María')}</dt><dd>${tiempo(lugar.minutos)}</dd></div>
+          <div><dt>${t('Por carretera', 'By road')}</dt><dd>${distancia(ruta.metros)}</dd></div>
+          <div><dt>${t('A pie', 'On foot')}</dt><dd>${distancia(ruta.metros_pie)}</dd></div>
         </dl>
-        <a class="boton" href="/lugar/${lugar.slug}#ruta">Ver la ruta</a>
+        <a class="boton" href="/lugar/${lugar.slug}#ruta">${t('Ver la ruta', 'See the route')}</a>
       </div>
 
       <div class="bloque ficha-cuerpo">
         <section>
-          <h2>Cómo es</h2>
-          ${lugar.descripcion.map((p) => `<p>${p}</p>`).join('')}
-          <p class="registro">${lugar.mincetur ? 'Inventariado por el MINCETUR.' : 'Aún no figura en el inventario del MINCETUR.'} Horario de atención por confirmar.</p>
+          <h2>${t('Cómo es', 'What it is like')}</h2>
+          ${texto.descripcion.map((p) => `<p>${p}</p>`).join('')}
+          <p class="registro">${lugar.mincetur ? t('Inventariado por el MINCETUR.', 'Listed in the MINCETUR inventory.') : t('Aún no figura en el inventario del MINCETUR.', 'Not yet in the MINCETUR inventory.')} ${t('Horario de atención por confirmar.', 'Opening hours to be confirmed.')}</p>
         </section>
         <section>
-          <h2>Ten en cuenta</h2>
-          <ul class="consejos">${lugar.consejos.map((c) => `<li>${c}</li>`).join('')}</ul>
+          <h2>${t('Ten en cuenta', 'Good to know')}</h2>
+          <ul class="consejos">${texto.consejos.map((c) => `<li>${c}</li>`).join('')}</ul>
         </section>
         ${servicios.length ? `
         <section class="ancho">
-          <h2>Qué hay en el lugar</h2>
-          <ul class="servicios">${servicios.map((s) => `<li style="--color:${SERVICIOS[s.tipo].color}">${trazoSvg(SERVICIOS[s.tipo].trazo)}${s.es}</li>`).join('')}</ul>
+          <h2>${t('Qué hay en el lugar', 'What you will find')}</h2>
+          <ul class="servicios">${servicios.map((s) => `<li style="--color:${SERVICIOS[s.tipo].color}">${trazoSvg(SERVICIOS[s.tipo].trazo)}${nombreServicio(s)}</li>`).join('')}</ul>
         </section>` : ''}
       </div>
 
       ${lugar.fotos.length ? `
       <section class="bloque" aria-labelledby="titulo-fotos">
-        <h2 id="titulo-fotos">Así se ve</h2>
+        <h2 id="titulo-fotos">${t('Así se ve', 'What it looks like')}</h2>
         <div class="galeria">${lugar.fotos.map((f, i) => `
           <figure>
-            <button type="button" data-foto="${i}" aria-label="Ver en grande: ${f.texto}">
-              <img src="${f.chica}" alt="${f.texto}" width="${Math.min(640, f.ancho)}" height="${Math.round(f.alto * Math.min(640, f.ancho) / f.ancho)}" style="object-position:50% ${f.foco}%" loading="lazy" />
+            <button type="button" data-foto="${i}" aria-label="${t('Ver en grande', 'View larger')}: ${textoFoto(f)}">
+              <img src="${f.chica}" alt="${textoFoto(f)}" width="${Math.min(640, f.ancho)}" height="${Math.round(f.alto * Math.min(640, f.ancho) / f.ancho)}" style="object-position:50% ${f.foco}%" loading="lazy" />
             </button>
-            <figcaption>${f.texto}${f.autor ? `. Foto: ${f.autor}` : ''}</figcaption>
+            <figcaption>${textoFoto(f)}${f.autor ? `. ${t('Foto', 'Photo')}: ${f.autor}` : ''}</figcaption>
           </figure>`).join('')}
         </div>
-        <dialog class="visor" aria-label="Foto en grande">
+        <dialog class="visor" aria-label="${t('Foto en grande', 'Larger photo')}">
           <img alt="" />
           <p></p>
-          <button type="button" class="cerrar" aria-label="Cerrar">✕</button>
+          <button type="button" class="cerrar" aria-label="${t('Cerrar', 'Close')}">✕</button>
         </dialog>
       </section>` : ''}
 
       <section class="bloque ruta" id="ruta" aria-labelledby="titulo-ruta">
-        <h2 id="titulo-ruta">Cómo llegar</h2>
+        <h2 id="titulo-ruta">${t('Cómo llegar', 'How to get there')}</h2>
         <div class="ruta-caja">
-          <div class="mapa-marco"><div class="mapa" aria-label="Mapa de la ruta a ${lugar.nombre}"></div></div>
+          <div class="mapa-marco"><div class="mapa" aria-label="${t(`Mapa de la ruta a ${lugar.nombre}`, `Map of the route to ${lugar.nombre}`)}"></div></div>
           <div class="ruta-texto">
             <div class="ruta-botones">
-              <button class="boton" type="button" data-accion="recorrer">Recorrer la ruta</button>
-              <button class="boton claro" type="button" data-accion="ruta">Ruta completa</button>
-              <button class="boton claro" type="button" data-accion="llegada">Ver la llegada</button>
-              ${'geolocation' in navigator ? '<button class="boton claro" type="button" data-accion="desde-aqui">Desde mi ubicación</button>' : ''}
+              <button class="boton" type="button" data-accion="recorrer">${t('Recorrer la ruta', 'Fly the route')}</button>
+              <button class="boton claro" type="button" data-accion="ruta">${t('Ruta completa', 'Whole route')}</button>
+              <button class="boton claro" type="button" data-accion="llegada">${t('Ver la llegada', 'See the arrival')}</button>
+              ${'geolocation' in navigator ? `<button class="boton claro" type="button" data-accion="desde-aqui">${t('Desde mi ubicación', 'From where I am')}</button>` : ''}
             </div>
             <div class="ruta-aviso" role="status" hidden></div>
-            <ol class="pasos">${lugar.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
+            <ol class="pasos">${texto.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
             <ul class="leyenda">
-              <li><span class="linea"></span>En vehículo, ${distancia(ruta.metros)}</li>
-              <li><span class="linea punteada"></span>A pie, ${distancia(ruta.metros_pie)}${ruta.aproximado ? '. Trazo aproximado: pregunta por el sendero al llegar' : ''}</li>
+              <li><span class="linea"></span>${t('En vehículo', 'By vehicle')}, ${distancia(ruta.metros)}</li>
+              <li><span class="linea punteada"></span>${t('A pie', 'On foot')}, ${distancia(ruta.metros_pie)}${ruta.aproximado ? t('. Trazo aproximado: pregunta por el sendero al llegar', '. Approximate line: ask about the trail when you arrive') : ''}</li>
             </ul>
           </div>
         </div>
       </section>
 
       <section class="bloque" aria-labelledby="titulo-otros">
-        <h2 id="titulo-otros">También cerca</h2>
+        <h2 id="titulo-otros">${t('También cerca', 'Also nearby')}</h2>
         <div class="rejilla">${otros.map((l) => tarjeta(l, guia)).join('')}</div>
       </section>
     </article>
-    ${PIE}`;
+    ${pie()}`;
 
   // Las fotos se ven en grande en una ventana que se cierra con ✕, Esc o tocando fuera.
   const visor = sitio.querySelector<HTMLDialogElement>('.visor');
@@ -103,8 +105,8 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
       const f = lugar.fotos[Number(b.dataset.foto)];
       const img = visor.querySelector('img')!;
       img.src = f.grande;
-      img.alt = f.texto;
-      visor.querySelector('p')!.textContent = f.texto;
+      img.alt = textoFoto(f);
+      visor.querySelector('p')!.textContent = textoFoto(f);
       visor.showModal();
     }));
     visor.addEventListener('click', (e) => { if (e.target === visor || (e.target as HTMLElement).closest('.cerrar')) visor.close(); });
@@ -118,9 +120,9 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
   const vigia = new IntersectionObserver(async ([entrada]) => {
     if (!entrada.isIntersecting) return;
     vigia.disconnect();
-    const fija = { src: `/vistas/ruta-${lugar.slug}.webp`, alt: `Mapa de la ruta desde la Plaza de Armas de Tingo María hasta ${lugar.nombre}` };
+    const fija = { src: `/vistas/ruta-${lugar.slug}.webp`, alt: t(`Mapa de la ruta desde la Plaza de Armas de Tingo María hasta ${lugar.nombre}`, `Map of the route from the Plaza de Armas in Tingo María to ${lugar.nombre}`) };
     if (!hayWebGL2()) {
-      marco.innerHTML = sinMapa(null, 'Sigue los pasos escritos.', fija);
+      marco.innerHTML = sinMapa(null, t('Sigue los pasos escritos.', 'Follow the written steps.'), fija);
       acciones.hidden = true;
       return;
     }
@@ -131,37 +133,44 @@ export function paginaLugar(sitio: HTMLElement, guia: Guia, lugar: Lugar): Pagin
       else mapa = nuevo;
     } catch (error) {
       console.error(error);
-      marco.innerHTML = sinMapa(error, 'Mientras tanto, sigue los pasos escritos.', fija);
+      marco.innerHTML = sinMapa(error, t('Mientras tanto, sigue los pasos escritos.', 'Meanwhile, follow the written steps.'), fija);
       acciones.hidden = true;
     }
   }, { rootMargin: '600px' });
   vigia.observe(marco);
   const aviso = sitio.querySelector<HTMLElement>('.ruta-aviso')!;
   const decir = (html: string) => { aviso.hidden = !html; aviso.innerHTML = html; };
-  const volver = '<button class="enlace" type="button" data-accion="desde-plaza">Volver a la ruta desde la Plaza de Armas</button>';
+  const volver = `<button class="enlace" type="button" data-accion="desde-plaza">${t('Volver a la ruta desde la Plaza de Armas', 'Back to the route from the Plaza de Armas')}</button>`;
 
   /** Ruta desde donde está la persona; se calcula en el celular y la ubicación no sale de él. */
   async function desdeAqui(boton: HTMLButtonElement) {
     boton.disabled = true;
     try {
-      decir('Buscando tu ubicación…');
+      decir(t('Buscando tu ubicación…', 'Finding your location…'));
       const { pedirUbicacion, rutaDesde } = await import('./ubicacion');
       const aqui = await pedirUbicacion();
-      decir('Calculando la ruta…');
+      decir(t('Calculando la ruta…', 'Working out the route…'));
       const resultado = await rutaDesde(aqui, ruta.via.at(-1)!);
       if (cerrada) return;
       if (resultado.tipo === 'fuera') {
         mapa?.cambiarRuta(ruta.via, ruta.pie, 'Plaza de Armas');
-        return decir(`Estás fuera de la zona del mapa (a ${distancia(resultado.distancia)} de la carretera más cercana). Te mostramos la ruta desde la Plaza de Armas de Tingo María.`);
+        return decir(t(
+          `Estás fuera de la zona del mapa (a ${distancia(resultado.distancia)} de la carretera más cercana). Te mostramos la ruta desde la Plaza de Armas de Tingo María.`,
+          `You are outside the map area (${distancia(resultado.distancia)} from the nearest road). Here is the route from the Plaza de Armas in Tingo María.`,
+        ));
       }
       if (resultado.tipo === 'sin-camino') {
-        return decir('No encontramos un camino por carretera desde donde estás. Sigue la ruta desde la Plaza de Armas.');
+        return decir(t('No encontramos un camino por carretera desde donde estás. Sigue la ruta desde la Plaza de Armas.', 'We could not find a road from where you are. Follow the route from the Plaza de Armas.'));
       }
       const via = resultado.distanciaAVia > 15 ? [aqui, ...resultado.via] : resultado.via;
-      mapa?.cambiarRuta(via, ruta.pie, 'Tú');
-      decir(`<strong>Desde tu ubicación:</strong> ${distancia(resultado.metros + resultado.distanciaAVia)} por carretera y ${distancia(ruta.metros_pie)} a pie. Los pasos escritos son desde la Plaza de Armas. ${volver}`);
+      mapa?.cambiarRuta(via, ruta.pie, t('Tú', 'You'));
+      const total = distancia(resultado.metros + resultado.distanciaAVia);
+      decir(t(
+        `<strong>Desde tu ubicación:</strong> ${total} por carretera y ${distancia(ruta.metros_pie)} a pie. Los pasos escritos son desde la Plaza de Armas. ${volver}`,
+        `<strong>From where you are:</strong> ${total} by road and ${distancia(ruta.metros_pie)} on foot. The written steps start at the Plaza de Armas. ${volver}`,
+      ));
     } catch (error) {
-      decir((error as Error).message || 'No se pudo calcular la ruta. Inténtalo de nuevo.');
+      decir((error as Error).message || t('No se pudo calcular la ruta. Inténtalo de nuevo.', 'The route could not be worked out. Please try again.'));
     } finally {
       boton.disabled = false;
     }

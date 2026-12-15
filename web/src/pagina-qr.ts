@@ -30,6 +30,7 @@ export function paginaQr(sitio: HTMLElement, guia: Guia): Pagina {
         <p class="cartel-lema">${l.lema}</p>
         <div class="cartel-qr" role="img" aria-label="Código QR que abre ${enlace}">${qrSvg(enlace)}</div>
         <p class="cartel-llamado">Escanea para ver cómo llegar,<br />el precio y los avisos del día</p>
+        <p class="cartel-ingles" lang="en">Scan for directions, prices and today's notices · in English too</p>
         <p class="cartel-datos">${l.costo ? `${costo(l)} por persona` : 'Ingreso libre'} · ${tiempo(l.minutos)} desde Tingo María</p>
         <p class="cartel-pie">Municipalidad Distrital de Pueblo Nuevo</p>
       </article>`;

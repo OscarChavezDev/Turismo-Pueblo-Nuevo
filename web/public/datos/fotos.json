@@ -6,6 +6,7 @@
    "ancho": 668,
    "alto": 459,
    "texto": "La laguna con sus casetas de techo de hoja y botes en la orilla",
+   "textoEn": "The lake with its palm-thatched huts and boats on the shore",
    "autor": "",
    "foco": 50
   },
@@ -15,6 +16,7 @@
    "ancho": 738,
    "alto": 252,
    "texto": "Visitantes con chaleco salvavidas en un paseo en canoa",
+   "textoEn": "Visitors in life jackets on a canoe ride",
    "autor": "",
    "foco": 50
   }
@@ -26,6 +28,7 @@
    "ancho": 483,
    "alto": 419,
    "texto": "La caída de agua entre rocas con musgo, sobre una poza verde",
+   "textoEn": "The waterfall dropping between mossy rocks into a green pool",
    "autor": "",
    "foco": 50
   }
@@ -37,6 +40,7 @@
    "ancho": 1077,
    "alto": 716,
    "texto": "Renacos con raíces como columnas dentro del agua",
+   "textoEn": "Renaco trees with column-like roots standing in the water",
    "autor": "",
    "foco": 50
   }
@@ -48,6 +52,7 @@
    "ancho": 960,
    "alto": 1280,
    "texto": "Pampa de pasto al pie del cerro, con la laguna sin agua el día de la foto",
+   "textoEn": "A grassy plain at the foot of the hill, with the lake dry on the day of the photo",
    "autor": "",
    "foco": 64
   }
@@ -59,6 +64,7 @@
    "ancho": 960,
    "alto": 1280,
    "texto": "La entrada de la cueva bajo una pared de roca cubierta de plantas",
+   "textoEn": "The cave entrance under a plant-covered rock wall",
    "autor": "",
    "foco": 70
   }

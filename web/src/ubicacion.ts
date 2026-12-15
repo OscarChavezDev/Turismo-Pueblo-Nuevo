@@ -1,6 +1,8 @@
 // Ruta por carretera desde donde está el turista (requisito RF-08). Se calcula en el propio
 // celular con la red de datos/red.json: la ubicación no se envía ni se guarda en ningún lado.
 
+import { t } from './idioma';
+
 type Punto = [number, number];
 interface RedArchivo { nodos: number[]; tramos: [number, number, number, number[]][] }
 interface Tramo { a: number; b: number; metros: number; linea: Punto[]; largo: number }
@@ -163,12 +165,12 @@ export async function rutaDesde(origen: Punto, destino: Punto): Promise<Resultad
 /** Pide la ubicación al celular (con permiso de la persona). */
 export function pedirUbicacion(): Promise<Punto> {
   return new Promise((ok, mal) => {
-    if (!('geolocation' in navigator)) return mal(new Error('Este navegador no da la ubicación.'));
+    if (!('geolocation' in navigator)) return mal(new Error(t('Este navegador no da la ubicación.', 'This browser cannot give your location.')));
     navigator.geolocation.getCurrentPosition(
       (p) => ok([p.coords.longitude, p.coords.latitude]),
       (e) => mal(new Error(e.code === e.PERMISSION_DENIED
-        ? 'No diste permiso para usar tu ubicación. Puedes activarlo en la configuración del navegador.'
-        : 'No se pudo obtener tu ubicación. Revisa que el GPS esté encendido e inténtalo de nuevo.')),
+        ? t('No diste permiso para usar tu ubicación. Puedes activarlo en la configuración del navegador.', 'You did not allow access to your location. You can turn it on in the browser settings.')
+        : t('No se pudo obtener tu ubicación. Revisa que el GPS esté encendido e inténtalo de nuevo.', 'Your location could not be found. Check that GPS is on and try again.'))),
       { enableHighAccuracy: true, timeout: 20_000, maximumAge: 60_000 },
     );
   });

@@ -1,19 +1,20 @@
+import { t, textos } from './idioma';
 import { costo, distancia, tiempo, TIPOS, type Guia } from './lugares';
 import { fotoReal, imagen, imagenChica } from './tarjeta';
 
 const SEGUNDOS = 7;
 
 export const portada = ({ lugares }: Guia) => `
-  <section class="portada" aria-label="Lugares destacados">
+  <section class="portada" aria-label="${t('Lugares destacados', 'Featured places')}">
     <div class="escenas">
       ${lugares.map((l, i) => `<div class="escena">${i ? '' : imagen(l, '', 'fetchpriority="high"')}</div>`).join('')}
     </div>
     <div class="portada-texto">
-      <h1>Pueblo Nuevo, la selva a 30 minutos de Tingo María</h1>
+      <h1>${t('Pueblo Nuevo, la selva a 30 minutos de Tingo María', 'Pueblo Nuevo, the rainforest 30 minutes from Tingo María')}</h1>
       <div class="portada-lugar"></div>
     </div>
     <div class="portada-foto"></div>
-    <div class="selector" role="group" aria-label="Elegir lugar">
+    <div class="selector" role="group" aria-label="${t('Elegir lugar', 'Choose a place')}">
       ${lugares.map((l) => `
         <button type="button" class="miniatura" style="--color:${TIPOS[l.tipo].color}">
           ${imagenChica(l, '')}
@@ -51,16 +52,16 @@ export function animarPortada(sitio: HTMLElement, { lugares, rutas }: Guia) {
     if (selector.scrollWidth > selector.clientWidth) selector.scrollTo({ left: botones[i].offsetLeft - 16, behavior: 'smooth' });
     texto.innerHTML = `
       <p class="portada-nombre">${l.nombre}</p>
-      <p class="portada-lema">${l.lema}</p>
+      <p class="portada-lema">${textos(l).lema}</p>
       <p class="portada-estado" data-estado="${l.slug}" hidden></p>
       <ul class="portada-datos">
-        <li>${l.costo ? `${costo(l)} por persona` : 'Ingreso libre'}</li>
-        <li>${tiempo(l.minutos)} de viaje</li>
+        <li>${l.costo ? t(`${costo(l)} por persona`, `${costo(l)} per person`) : t('Ingreso libre', 'Free entry')}</li>
+        <li>${t(`${tiempo(l.minutos)} de viaje`, `${tiempo(l.minutos)} trip`)}</li>
         <li>${distancia(rutas[l.slug].metros)}</li>
       </ul>
       <div class="acciones">
-        <a class="boton" href="/lugar/${l.slug}">Conocer el lugar</a>
-        <a class="boton cristal" href="/lugar/${l.slug}#ruta">Cómo llegar</a>
+        <a class="boton" href="/lugar/${l.slug}">${t('Conocer el lugar', 'See the place')}</a>
+        <a class="boton cristal" href="/lugar/${l.slug}#ruta">${t('Cómo llegar', 'How to get there')}</a>
       </div>`;
     foto.innerHTML = fotoReal(l);
     preparar(i + 1);
@@ -70,7 +71,7 @@ export function animarPortada(sitio: HTMLElement, { lugares, rutas }: Guia) {
     clearInterval(reloj);
     selector.classList.toggle('andando', si);
     pausa.classList.toggle('detenida', !si);
-    pausa.setAttribute('aria-label', si ? 'Pausar el cambio automático' : 'Reanudar el cambio automático');
+    pausa.setAttribute('aria-label', si ? t('Pausar el cambio automático', 'Pause the slideshow') : t('Reanudar el cambio automático', 'Resume the slideshow'));
     if (si) {
       reloj = window.setInterval(() => {
         if (!document.hidden && scrollY < innerHeight) ver((actual + 1) % lugares.length);
