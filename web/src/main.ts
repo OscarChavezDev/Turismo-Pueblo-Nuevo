@@ -20,6 +20,7 @@ export interface Pagina { titulo: string; cerrar?: () => void }
 
 const contenido = document.getElementById('contenido')!;
 const estado = document.getElementById('estado')!;
+estado.addEventListener('click', () => (estado.hidden = true)); // se cierra al tocarlo
 let actual: Pagina | undefined;
 
 export function avisar(texto: string, segundos = 0) {

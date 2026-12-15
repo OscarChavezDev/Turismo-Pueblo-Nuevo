@@ -406,11 +406,14 @@ h2 { font-size: clamp(1.875rem, 4.6vw, 3rem); font-weight: 800; }
 @media (min-width: 700px) { .globo { left: auto; width: 420px; bottom: 48px; grid-template-columns: 1fr; } .globo > img { aspect-ratio: 16 / 8; } .globo .cerrar { background: var(--papel); border-radius: 0 0 0 14px; } }
 
 .estado {
-  position: fixed; z-index: 20; left: 50%; top: calc(var(--cabecera) + 10px); transform: translateX(-50%);
-  width: max-content; max-width: calc(100% - 24px); padding: 10px 18px; border-radius: 16px;
-  background: var(--tinta); color: var(--papel); font-weight: 700;
+  position: fixed; z-index: 20; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 24px); padding: 12px 18px; border-radius: 16px;
+  background: var(--tinta); color: var(--papel); font-weight: 700; box-shadow: var(--sombra-alta);
+  animation: subir 0.3s ease-out;
 }
-.estado[hidden] { display: none; }
+.estado[hidden], .navegando .estado { display: none; }
+@keyframes subir { from { opacity: 0; translate: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .estado { animation: none; } }
 .maplibregl-ctrl.maplibregl-ctrl-attrib { background: rgb(255 255 255 / 0.9); max-width: calc(100% - 20px); }
 .maplibregl-ctrl-attrib-inner, .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: #0c2b23; }
 
